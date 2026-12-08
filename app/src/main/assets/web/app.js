@@ -435,6 +435,12 @@
     const approval = $('approval-mode').selectedOptions[0]?.textContent || t('자동 검토');
     $('model-summary').textContent = model;
     $('effort-summary').textContent = $('effort').value ? effort : '';
+    const chip = $('permission-chip');
+    if (chip) {
+      const mode = $('approval-mode').value || 'auto-review';
+      chip.dataset.mode = mode;
+      $('permission-chip-label').textContent = ({'allow-all': t('전체 접근'), 'ask': t('승인 요청'), 'auto-review': t('자동 승인')})[mode] || t('자동 승인');
+    }
     $('composer-options').setAttribute('aria-label', t('작업 설정: ') + model + t(', 추론 ') + effort + t(', 승인 ') + approval);
     $('composer-options').title = model + ' · ' + effort;
     $('approval-mode').title = t('Codex 승인 방식') + ': ' + approval;
@@ -2765,6 +2771,7 @@
   on('model-picker-model', () => { showModelPanel(true); refreshPickerModels(); });
   on('model-picker-back', () => showModelPanel(false));
   on('model-picker-permissions', () => { close('model-picker'); show('options-dialog'); });
+  on('permission-chip', () => show('options-dialog'));
   on('effort-slider', previewReasoning, 'input');
   on('effort-slider', () => {
     const option = [...$('effort').options].filter(option => option.value)[Number($('effort-slider').value)];

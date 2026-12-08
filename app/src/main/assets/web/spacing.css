@@ -12,7 +12,7 @@
 
 /* ---------- Phone ---------- */
 @media (max-width: 760px) {
-  :root { --gutter: var(--s-4); --header-height: 52px; }
+  :root { --gutter: var(--s-4); --header-height: 48px; }
 
   .sidebar {
     position: fixed; top: 0; left: 0; bottom: auto; z-index: 30;
