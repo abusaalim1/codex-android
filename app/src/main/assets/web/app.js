@@ -8,7 +8,6 @@
   let agentUi = null;
   let queueSignature='', queueSteerNow=false, queueRequest=null, codexClockReceivedAt=0;
   let liveUi = null;
-  let reportsUi = null;
   let terminalState = {id:'', revision:-1, running:false, stopping:false}, terminalSending = false;
   const dialogs = [], frame = fn => (window.requestAnimationFrame || (cb => setTimeout(cb, 0)))(fn);
   let following = true, draftScope = '', draftConsultAccount = '', sending = null, configOriginal = '', sidebarFocus = null, openedImage = null;
@@ -27,14 +26,13 @@
   let instructionsOriginal = '', instructionsLoaded = false, instructionsSaving = false, devtoolsCheckResult = null, devtoolsCheckSummary = '', devtoolsChecking = false, usageLoading = false, accountActionStatus = {text:'', error:false};
   let resetCredits = null, resetCreditBusy = false, resetCreditScope = '', resetCreditIdempotencyKey = '', resetCreditSelectedId = '', usageGeneration = 0;
   const toolCache = [null, null, null];
-  let updateState = {}, updateSourceDirty = false, updateRequestPending = false;
   let linuxStatusError = '', linuxRequestPending = false;
   let textSizePercent = 100;
   function call(action, args = {}) {
     return new Promise((resolve, reject) => {
       if (!window.Native) return reject(new Error(t('Android 앱에서 실행해 주세요.')));
       const id = String(++seq);
-      const timer = setTimeout(() => { pending.delete(id); reject(new Error(t('요청 시간이 초과되었습니다. 상태를 확인하고 다시 시도해 주세요.'))); }, ['files.mutate','recovery.restore','updates.install','agents.providers.check'].includes(action) ? 610000 : 150000);
+      const timer = setTimeout(() => { pending.delete(id); reject(new Error(t('요청 시간이 초과되었습니다. 상태를 확인하고 다시 시도해 주세요.'))); }, ['files.mutate','recovery.restore','agents.providers.check'].includes(action) ? 610000 : 150000);
       pending.set(id, {resolve, reject, timer});
       window.Native.postMessage(JSON.stringify({id, action, args}));
     });
@@ -140,7 +138,6 @@
   }
   function close(id) { $(id).close(); }
   function dismiss(id) {
-    if (id === 'report-dialog' && reportsUi) { reportsUi.cancel(); return; }
     const dirty = (id === 'editor-dialog' && openedFile && $('editor').value !== openedFile.content)
       || (id === 'config-dialog' && $('config-editor').value !== configOriginal)
       || (id === 'settings-dialog' && instructionsLoaded && $('instructions-editor').value !== instructionsOriginal);
@@ -697,40 +694,6 @@
       voiceActive = !!result.active; updateSend();
       for (const receipt of result.receipts || []) acceptVoiceReceipt(receipt);
     } catch { /* Receipts remain native until the next resume or startup. */ }
-  }
-  function drawUpdates(value) {
-    if (!value || (Number.isFinite(value.revision) && value.revision < (updateState.revision || 0))) return;
-    updateState = value;
-    const busy = !!value.busy || updateRequestPending, release = value.candidate;
-    if (value.versionName) { $('update-current').textContent = t('현재 ') + value.versionName + t(' · 빌드 ') + value.versionCode; $('app-version').textContent = value.versionName; }
-    if (!updateSourceDirty) { if (value.repository) $('update-repository').value = value.repository; if (typeof value.prereleases === 'boolean') $('update-prereleases').checked = value.prereleases; }
-    $('update-repository').disabled = busy; $('update-prereleases').disabled = busy; $('update-check').disabled = busy;
-    $('update-status').textContent = value.message || t('업데이트 확인을 누르면 공개 릴리스를 조회합니다.');
-    $('update-cancel').hidden = !value.canCancel; $('update-cancel').disabled = updateRequestPending;
-    $('update-progress').hidden = !['downloading','verifying'].includes(value.status);
-    const percent = release?.size ? Math.max(0, Math.min(100, 100 * (value.received || 0) / release.size)) : 0;
-    $('update-progress').value = percent;
-    $('update-release').hidden = !release;
-    $('update-version').textContent = release ? t('공개 릴리스 ') + release.versionName : '';
-    $('update-size').textContent = release ? (release.size / 1048576).toFixed(1) + ' MiB' + (value.status === 'downloading' ? ' · ' + Math.floor(percent) + '%' : '') : '';
-    $('update-notes').textContent = release?.notes || '';
-    $('update-download').hidden = !value.available || !!value.ready; $('update-download').disabled = busy || updateSourceDirty;
-    $('update-permission').hidden = !value.ready || !!value.canInstall; $('update-permission').disabled = busy;
-    $('update-install').hidden = !value.ready; $('update-install').disabled = busy || updateSourceDirty || !value.canInstall || state.busy;
-    $('update-clear').hidden = !value.ready && !value.hasDownload; $('update-clear').disabled = busy;
-  }
-  async function loadUpdates() { try { drawUpdates(await call('updates.state')); } catch(error) { $('update-status').textContent = error.message; } }
-  async function updateAction(action) {
-    if (updateRequestPending) return;
-    updateRequestPending = true; drawUpdates(updateState);
-    try {
-      if (action === 'check' && updateSourceDirty) {
-        const result = await call('updates.configure', {repository:$('update-repository').value.trim(), prereleases:$('update-prereleases').checked});
-        updateSourceDirty = false; drawUpdates(result);
-      }
-      const result = await call('updates.' + action, ['download','install'].includes(action) ? {sha256:updateState.candidate?.sha256 || ''} : {});
-      if (result.status) drawUpdates(result);
-    } finally { updateRequestPending = false; drawUpdates(updateState); }
   }
   function inline(target,text) {
     const pattern = /(`+)([^`\n]+?)\1|\*\*([^*\n]+)\*\*|\[([^\]\r\n]+)\]\((<[^>\r\n]+>|[^)\r\n]+)\)|~~([^~\n]+)~~|(?<!\*)\*([^*\n]+)\*(?!\*)|(?<![\w_])_([^_\n]+)_(?![\w_])/g;
@@ -1650,7 +1613,7 @@
   }
   function renderPhone() {
     const phone = state.phone || {};
-    $('phone-status').textContent = phone.status || t('접근성 설정에서 Mobile Codex 휴대폰 제어를 켜 주세요.');
+    $('phone-status').textContent = phone.status || t('접근성 설정에서 Codex 휴대폰 제어를 켜 주세요.');
     $('phone-enable').disabled = !phone.connected || !!phone.enabled; $('floating-chat').disabled = !phone.connected;
     $('phone-enable').hidden = !!phone.enabled;
     $('phone-disable').hidden = !phone.enabled;
@@ -1753,7 +1716,7 @@
     syncApprovalControl(anyBusy);
     renderModelList();
     if (changedThread) { following = true; $('event-log').replaceChildren(); $('messages').replaceChildren(); }
-    updateSend(); optionsSummary(); drawUpdates(updateState);
+    updateSend(); optionsSummary();
     drawMessages();
     agentUi?.render();renderProviderSettings();
     $('prompt').placeholder = agentUi?.grouped() ? t('모두에게 보내기 · @로 한 명만 부르기') : t('Codex에게 물어보기');
@@ -1774,7 +1737,6 @@
     show('login-dialog'); $('device-code').textContent = t('연결 준비 중'); $('open-login').disabled = true;
     login = await call(add ? 'auth.add' : 'auth.login');
     if (!C.safeLoginUrl(login?.verificationUrl) || typeof login.userCode !== 'string' || !login.userCode.trim()) {
-      call('reports.invalidLoginResponse').catch(() => {});
       throw new Error(t('잘못된 로그인 응답입니다.'));
     }
     $('device-code').textContent = login.userCode; $('open-login').disabled = false;
@@ -2572,9 +2534,7 @@
     }
     show('request-dialog');
   }
-  reportsUi = window.MobileCodexReports?.({document, call, t, show, close});
   window.mobileCodexEvent = (name, data) => {
-    if (name === 'reports.available') { reportsUi?.available(data); return; }
     if (name.startsWith('live.')) { liveUi?.event(name, data); return; }
     if (name.startsWith('agents.')) { agentUi?.event(name, data); return; }
     if (name === 'response') { const p = pending.get(data.id); if (p) { clearTimeout(p.timer); pending.delete(data.id); data.error ? p.reject(new Error(data.error)) : p.resolve(data.result || {}); } return; }
@@ -2585,7 +2545,6 @@
     else if (name === 'tool') { if (data.threadId && data.threadId !== state.threadId) return; activityIcon = /read|list|search/.test(data.name) ? 'inspecting' : 'working'; drawStatusIcons(); $('activity-text').textContent = data.name.replace('mobile_', '') + ' · ' + data.path; logEvent(data.name, data); }
     else if (name === 'agent.event') { if (data.threadId && data.threadId !== state.threadId) return; if (!data.method.endsWith('/delta')) logEvent(data.method, data.params); if (data.method === 'turn/diff/updated') logEvent(t('변경 사항'), data.params.diff); }
     else if (name === 'files.changed' && (!data.threadId || data.threadId === state.threadId) && !$('file-panel').hidden) listFiles().catch(e => toast(e.message));
-    else if (name === 'updates.changed') drawUpdates(data);
     else if (name === 'linux.changed') { state.linux = linuxStatus(data); linuxStatusError = ''; renderDevtools(); renderLinux(); }
     else if (name === 'voice.state') drawDictation(data);
     else if (name === 'voice.changed') recoverVoiceInput();
@@ -2617,7 +2576,6 @@
     else if (name === 'notifications.changed') { window.refreshNotificationSettings?.(); }
     else if (name === 'back') window.mobileCodexBack();
   };
-  reportsUi?.refresh();
   window.mobileCodexBack = () => {
     const roomDialog = document.querySelector('.room-dialog[open]');
     if (roomDialog) { roomDialog.close(); return true; }
@@ -2849,7 +2807,6 @@
     if (selected === 'personal' && !instructionsLoaded) loadInstructions();
     if (selected === 'account') loadUsage();
     if (selected === 'tools') refreshLinuxStatus();
-    if (selected === 'updates') loadUpdates();
   }));
   on('device-code', async () => { if (login) { await call('ui.copyCode', {code: login.userCode}); toast(t('코드를 복사했습니다.')); } });
   on('open-login', () => login && call('ui.loginBrowser', {url: login.verificationUrl}));
@@ -2858,8 +2815,6 @@
   on('restart', async () => { await call('runtime.stop'); await call('runtime.start'); }); on('engine-stop', () => call('runtime.stop')); on('logout', async () => { if (!C.isLoggedIn(state.account)) return startLogin(false); if (!confirm(t('현재 계정을 이 기기에서 로그아웃할까요?'))) return; await call('auth.logout'); });
   on('usage-refresh', loadUsage);
   ['check','download','cancel','clear','permission','install'].forEach(action => on('update-' + action, () => updateAction(action)));
-  $('update-repository').addEventListener('input', () => { updateSourceDirty = true; drawUpdates(updateState); });
-  $('update-prereleases').addEventListener('change', () => { updateSourceDirty = true; drawUpdates(updateState); });
   ensureTextSizeSettings();
   $('language').value = L.choice();
   on('language', async () => {
@@ -2872,7 +2827,7 @@
     sizeRow.querySelector('strong').textContent = t('글자 크기');
     sizeRow.querySelector('small').textContent = t('폰과 태블릿의 앱 화면에 적용됩니다.');
     $('text-size').setAttribute('aria-label', t('글자 크기')); $('text-size').options[0].textContent = t('기본 · 100%');
-    modelKey = ''; render(await call('state')); renderDraftContext(); drawDictation(dictationState); await loadUpdates();
+    modelKey = ''; render(await call('state')); renderDraftContext(); drawDictation(dictationState);
     if (!$('file-panel').hidden) await listFiles();
     if ($('tools-dialog').open) await loadTools(false);
   }, 'change');
@@ -3016,5 +2971,5 @@
   agentUi = window.MobileCodexAgents?.init({call, getState:()=>state, toast, show, close, closeAddMenu:()=>closeComposerAddMenu(false), closeFilePanel:()=>setFilePanelOpen(false), openAccounts:openAccountSettings, usageGauge, usageTime, getCharacters:()=>characterState, characterIcon, agentAvatar, openLinuxSettings:()=>{ensureLinuxUi();selectSettingsTab('tools');show('settings-dialog');refreshLinuxStatus();$('linux-environment-card')?.scrollIntoView({block:'start'});}});
   $('usage-limits').after(resetCreditPanel);
   viewportChanged();
-  call('state').then(async initial => { render(initial); loadCharacterPacks(); recoverVoiceInput(); loadUpdates(); try { acceptPickedAttachments(await call('attachments.recover'), ''); } catch {} }).catch(e => toast(e.message));
+  call('state').then(async initial => { render(initial); loadCharacterPacks(); recoverVoiceInput(); try { acceptPickedAttachments(await call('attachments.recover'), ''); } catch {} }).catch(e => toast(e.message));
 })();

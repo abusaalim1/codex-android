@@ -1,4 +1,4 @@
-/* Mobile Codex: add a Chat/Codex switch beside the official sidebar logo. */
+/* Codex: add a Chat/Codex switch beside the official sidebar logo. */
 (() => {
   'use strict';
   if (location.protocol !== 'https:' || location.hostname !== 'chatgpt.com' || window.top !== window) return;

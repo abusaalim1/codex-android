@@ -604,7 +604,6 @@ public final class Engine {
         }
         return moved;
     }
-    public void updatesChanged(JSONObject data) { event("updates.changed", data); }
     public boolean canInstallUpdate() { return liveRemote.isBlank() && (agentBridge == null || !agentBridge.busy()) && (roomCommand == null || !roomCommand.isAlive()) && roomLeases.isEmpty() && group == null && runningTurns.isEmpty() && !hasProOperations() && !VoiceInput.active() && !linux.status().optBoolean("busy") && !terminal.busy(); }
     public void voiceInputChanged() { event("voice.changed", obj()); }
     void liveAudioChanged(JSONObject state) { event("live.audio", state); }
@@ -1526,7 +1525,7 @@ public final class Engine {
             launchedConnection[0] = rpc;
             rpc.start();
             diagnostic.initializing();
-            call("initialize", obj("clientInfo", obj("name", "mobile_codex", "title", "Mobile Codex", "version", "0.1.11"),
+            call("initialize", obj("clientInfo", obj("name", "codex", "title", "Codex", "version", "0.1.11"),
                 "capabilities", obj("experimentalApi", true)));
             handshakeCompleted = true;
             diagnostic.initialized();
@@ -2767,7 +2766,7 @@ public final class Engine {
         resume(id);draftAgents=new JSONArray();
     }
     private void renameSession(String id, String title) throws Exception {
-        // Titles are Mobile Codex local aliases: they remain available without starting or signing in to Codex.
+        // Titles are Codex local aliases: they remain available without starting or signing in to Codex.
         String trimmed = title.trim();
         if (trimmed.isEmpty()) throw new IOException(t("대화 제목을 입력해 주세요."));
         JSONArray replacement = new JSONArray(sessions.toString());

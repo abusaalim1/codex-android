@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Small, dependency-free Linux rootfs installer and PRoot launcher.
 
-This script runs with Mobile Codex's bundled Python.  It deliberately owns no
+This script runs with Codex's bundled Python.  It deliberately owns no
 networking: Java downloads and verifies the pinned artifact before extraction.
 """
 import argparse

@@ -48,7 +48,7 @@ public final class PhoneUseService extends AccessibilityService {
     }
     static void showFloatingChat() throws Exception {
         PhoneUseService service = instance;
-        if (service == null) throw new IOException(t("접근성 설정에서 Mobile Codex 휴대폰 제어를 먼저 연결해 주세요."));
+        if (service == null) throw new IOException(t("접근성 설정에서 Codex 휴대폰 제어를 먼저 연결해 주세요."));
         service.requireUnlocked();
         if (service.floatingChat == null) service.floatingChat = new FloatingChat(service, ((MobileCodexApp) service.getApplication()).engine());
         service.floatingChat.show(); service.changed();
@@ -60,7 +60,7 @@ public final class PhoneUseService extends AccessibilityService {
     /** Only called from the trusted, local settings UI; never exposed as a model tool. */
     static void enableFromUi() throws Exception {
         PhoneUseService service = instance;
-        if (service == null) throw new IOException(t("Android 접근성 설정에서 Mobile Codex 휴대폰 제어를 먼저 켜 주세요."));
+        if (service == null) throw new IOException(t("Android 접근성 설정에서 Codex 휴대폰 제어를 먼저 켜 주세요."));
         if (Looper.myLooper() != Looper.getMainLooper()) throw new IllegalStateException("Main thread required");
         service.requireUnlocked();
         service.showStopButton();

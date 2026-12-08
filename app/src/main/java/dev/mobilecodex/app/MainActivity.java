@@ -57,7 +57,7 @@ public final class MainActivity extends Activity implements Engine.Ui {
         String path = uri.getPath();
         if (!"https".equals(uri.getScheme()) || !HOST.equals(uri.getHost()) || path == null
                 || !(path.equals("/index.html") || path.equals("/app.css") || path.equals("/visual-system.css") || path.equals("/spacing.css")
-                || path.equals("/app.js") || path.equals("/ui-core.js") || path.equals("/translations.js") || path.equals("/locale.js") || path.equals("/agents-ui.js") || path.equals("/agents.css") || path.equals("/live.js") || path.equals("/live.css") || path.equals("/reports.js"))) {
+                || path.equals("/app.js") || path.equals("/ui-core.js") || path.equals("/translations.js") || path.equals("/locale.js") || path.equals("/agents-ui.js") || path.equals("/agents.css") || path.equals("/live.js") || path.equals("/live.css"))) {
             return deniedResponse();
         }
         String mime = path.endsWith(".css") ? "text/css" : path.endsWith(".js") ? "application/javascript" : "text/html";
@@ -73,7 +73,7 @@ public final class MainActivity extends Activity implements Engine.Ui {
             && uri.getHost() != null && !uri.getHost().isEmpty() && uri.getUserInfo() == null;
     }
     static final String HOST = "appassets.androidplatform.net";
-    private static final int PICK_FOLDER = 31, EXPORT_RECOVERY = 32, IMPORT_SKILL = 33, EXPORT_IMAGE = 34, PICK_ATTACHMENTS = 35, EXPORT_ATTACHMENT = 36, INSTALL_UPDATE = 37, PICK_CHARACTERS = 38;
+    private static final int PICK_FOLDER = 31, EXPORT_RECOVERY = 32, IMPORT_SKILL = 33, EXPORT_IMAGE = 34, PICK_ATTACHMENTS = 35, EXPORT_ATTACHMENT = 36, PICK_CHARACTERS = 38;
     private WebView web;
     private final ConsultationDispatch proConsultations = new ConsultationDispatch();
     private SafeWebViewLayout root;
@@ -92,7 +92,6 @@ public final class MainActivity extends Activity implements Engine.Ui {
     private ServiceConnection liveAudioConnection;
     private String liveAudioRequest;
     private boolean loaded, foreground;
-    private AppUpdates updates;
     private AlertDialog approvalDialog;
     private String approvalId = "", exportId = "";
     private String pendingPickerId, pendingSkillId;
@@ -126,7 +125,6 @@ public final class MainActivity extends Activity implements Engine.Ui {
         getWindow().setNavigationBarContrastEnforced(false);
         engine = ((MobileCodexApp) getApplication()).engine();
         characterPacks = new CharacterPacks(this);
-        updates = ((MobileCodexApp) getApplication()).updates();
         if (savedInstanceState != null) { exportId = savedInstanceState.getString("exportId", ""); pendingPickerId = savedInstanceState.getString("pickerId"); pendingSkillId = savedInstanceState.getString("skillId"); }
         // Request IDs belong to the old WebView. A recreated page must start a new import preview.
         if (savedInstanceState != null) { pendingProjectExport = savedInstanceState.getString("projectExport"); }
@@ -193,7 +191,7 @@ public final class MainActivity extends Activity implements Engine.Ui {
                 runOnUiThread(request::deny);
             }
             @Override public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
-                new AlertDialog.Builder(MainActivity.this).setTitle("Mobile Codex").setMessage(message)
+                new AlertDialog.Builder(MainActivity.this).setTitle("Codex").setMessage(message)
                     .setPositiveButton(t("확인"), (dialog, which) -> result.confirm())
                     .setNegativeButton(t("취소"), (dialog, which) -> result.cancel())
                     .setOnCancelListener(dialog -> result.cancel()).show();
@@ -221,7 +219,7 @@ public final class MainActivity extends Activity implements Engine.Ui {
         return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden", Map.of(), new ByteArrayInputStream(new byte[0]));
     }
     @Override protected void onStart() { super.onStart(); syncLiveAudio(); if (loaded) engine.attach(this); engine.unobserve(this); }
-    @Override protected void onResume() { super.onResume(); AppLanguage.configure(this); applyTextSize(); foreground = true; getSharedPreferences("notifications", 0).edit().putBoolean("foreground", true).commit(); requestNotificationPermissionIfNeeded(); event("notifications.changed", obj()); event("updates.changed", updates.snapshot()); if (loaded) { engine.attach(this); engine.restoreAccount(); } event("voice.changed", obj()); resumeLivePermission(); }
+    @Override protected void onResume() { super.onResume(); AppLanguage.configure(this); applyTextSize(); foreground = true; getSharedPreferences("notifications", 0).edit().putBoolean("foreground", true).commit(); requestNotificationPermissionIfNeeded(); event("notifications.changed", obj()); if (loaded) { engine.attach(this); engine.restoreAccount(); } event("voice.changed", obj()); resumeLivePermission(); }
     @Override protected void onPause() { foreground = false; getSharedPreferences("notifications", 0).edit().putBoolean("foreground", false).commit(); if (dictation != null && !dictation.waitingPermission()) dictation.cancel(); super.onPause(); }
     @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); handleNotificationIntent(intent); }
     private void handleNotificationIntent(Intent intent) {
@@ -494,7 +492,6 @@ public final class MainActivity extends Activity implements Engine.Ui {
                 finally { if (cache != null) cache.delete(); }
             });
         }
-        else if (request == INSTALL_UPDATE) { updates.installEnded(); event("updates.changed", updates.snapshot()); }
         else if (request == PICK_ATTACHMENTS) {
             String id = pendingAttachmentRequest, scope = attachmentDraftKey;
             pendingAttachmentRequest = null; attachmentDraftKey = null;
@@ -583,25 +580,6 @@ public final class MainActivity extends Activity implements Engine.Ui {
             });
         }
     }
-    private void installUpdate(String requestId, String sha256) {
-        try {
-            if (!engine.canInstallUpdate()) throw new java.io.IOException(t("진행 중인 작업과 터미널 명령을 마친 뒤 설치해 주세요."));
-            if (!getPackageManager().canRequestPackageInstalls()) throw new java.io.IOException(t("먼저 이 앱의 업데이트 설치를 허용해 주세요."));
-            updates.prepareInstall(sha256, (file, failure) -> runOnUiThread(() -> {
-                if (failure != null) { respond(requestId, null, failure); return; }
-                try {
-                    if (isDestroyed() || isFinishing() || !foreground) throw new java.io.IOException(t("앱으로 돌아와 설치를 다시 눌러 주세요."));
-                    if (!engine.canInstallUpdate()) throw new java.io.IOException(t("진행 중인 작업과 터미널 명령을 마친 뒤 설치해 주세요."));
-                    if (!getPackageManager().canRequestPackageInstalls()) throw new java.io.IOException(t("앱 설치 허용 설정을 확인해 주세요."));
-                    PhoneUseService.stopControl(); PhoneUseService.closeFloatingForUpdate();
-                    Uri uri = androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".updates", file);
-                    Intent install = new Intent(Intent.ACTION_INSTALL_PACKAGE).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).putExtra(Intent.EXTRA_RETURN_RESULT, true);
-                    install.setClipData(ClipData.newRawUri("Mobile Codex update", uri));
-                    startActivityForResult(install, INSTALL_UPDATE); respond(requestId, obj("ok", true), null);
-                } catch (Exception error) { updates.installEnded(); respond(requestId, null, error); }
-            }));
-        } catch (Exception error) { respond(requestId, null, error); }
-    }
     private final class Bridge {
         @JavascriptInterface public String locale() { return AppLanguage.snapshot(MainActivity.this).toString(); }
         @JavascriptInterface public String textSize() { return AppTextSize.snapshot(MainActivity.this).toString(); }
@@ -614,25 +592,6 @@ public final class MainActivity extends Activity implements Engine.Ui {
                 requestId = id;
                 JSONObject args = message.optJSONObject("args"); if (args == null) args = new JSONObject();
                 JSONObject parameters = args;
-                if (action.startsWith("reports.")) {
-                    ErrorReports reports = ((MobileCodexApp) getApplication()).reports();
-                    switch (action) {
-                        case "reports.invalidLoginResponse" -> {
-                            reports.invalidLoginResponse();
-                            event("reports.available", reports.status());
-                            respond(id, obj("ok", true), null);
-                        }
-                        case "reports.status" -> respond(id, reports.status(), null);
-                        case "reports.preview" -> respond(id, reports.preview(), null);
-                        case "reports.send" -> reports.send(parameters.optString("reportId"), parameters.optBoolean("consent"), value -> {
-                            event("reports.available", reports.status());
-                            respond(id, value, null);
-                        });
-                        case "reports.cancel" -> respond(id, reports.cancel(), null);
-                        default -> respond(id, obj("status", "failed"), null);
-                    }
-                    return;
-                }
                 if (action.equals("live.microphone")) {
                     runOnUiThread(() -> {
                         if (!foreground || livePermissionRequest != null || liveAudioConnection != null || liveMicrophoneAllowed || LiveAudioService.active() != null) { respond(id, null, new IllegalStateException(t("음성 연결을 시작할 수 없습니다."))); return; }
@@ -742,20 +701,10 @@ public final class MainActivity extends Activity implements Engine.Ui {
                         } catch (Exception e) { respond(id, null, e); }
                     }); return;
                 }
-                if (action.equals("updates.state")) { respond(id, updates.snapshot(), null); return; }
-                if (action.equals("updates.configure")) { updates.configure(args.getString("repository"), args.optBoolean("prereleases", true)); respond(id, updates.snapshot(), null); return; }
-                if (action.equals("updates.check")) { updates.check(); respond(id, updates.snapshot(), null); return; }
-                if (action.equals("updates.download")) { updates.download(args.optString("sha256")); respond(id, updates.snapshot(), null); return; }
-                if (action.equals("updates.cancel")) { updates.cancel(); respond(id, updates.snapshot(), null); return; }
-                if (action.equals("updates.clear")) { updates.clear(); respond(id, updates.snapshot(), null); return; }
-                if (action.equals("updates.install")) { runOnUiThread(() -> installUpdate(id, parameters.optString("sha256"))); return; }
                 if (action.equals("characters.list")) { engine.io.execute(() -> { try { respond(id, characterPacks.refresh(), null); } catch (Exception e) { respond(id, null, e); } }); return; }
                 if (action.equals("characters.refresh")) { engine.io.execute(() -> { try { respond(id, characterPacks.refresh(), null); } catch (Exception e) { respond(id, null, e); } }); return; }
                 if (action.equals("characters.select")) { String packId = args.getString("id"); engine.io.execute(() -> { try { characterPacks.select(packId); respond(id, characterPacks.list(), null); } catch (Exception e) { respond(id, null, e); } }); return; }
                 if (action.equals("characters.chooseFolder")) { runOnUiThread(() -> chooseCharacters(id)); return; }
-                if (action.equals("updates.permission")) {
-                    runOnUiThread(() -> { try { PhoneUseService.stopControl(); PhoneUseService.closeFloatingForUpdate(); startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); respond(id, obj("ok", true), null); } catch (Exception e) { respond(id, null, e); } }); return;
-                }
                 if (action.equals("voice.recover")) { runOnUiThread(() -> respond(id, obj("receipts", VoiceInput.pending(MainActivity.this, "main"), "active", VoiceInput.active(), "dictation", dictation.snapshot()), null)); return; }
                 if (action.equals("voice.ack")) { VoiceInput.acknowledge(MainActivity.this, "main", args.getString("receiptId")); respond(id, obj("ok", true), null); return; }
                 if (action.equals("voice.stop") || action.equals("voice.cancel")) {
@@ -779,7 +728,7 @@ public final class MainActivity extends Activity implements Engine.Ui {
                 if (action.equals("ui.phoneEnable")) {
                     runOnUiThread(() -> {
                         if (!PhoneUseService.status(MainActivity.this).optBoolean("connected")) {
-                            respond(id, null, new IllegalStateException(t("접근성 설정에서 Mobile Codex 휴대폰 제어를 먼저 켜 주세요."))); return;
+                            respond(id, null, new IllegalStateException(t("접근성 설정에서 Codex 휴대폰 제어를 먼저 켜 주세요."))); return;
                         }
                         new AlertDialog.Builder(MainActivity.this).setTitle(t("휴대폰 제어 켜기"))
                             .setMessage(t("Codex가 요청을 수행하면서 다른 앱의 화면 내용과 스크린샷을 AI 서비스로 전송하고 탭·입력·스크롤할 수 있습니다. 화면 정보는 Codex 대화 기록에 남을 수 있습니다. 화면 위의 중지 버튼이나 앱 설정에서 언제든 끌 수 있습니다."))
@@ -826,7 +775,7 @@ public final class MainActivity extends Activity implements Engine.Ui {
                     }); return;
                 }
                 if (action.equals("ui.locale")) {
-                    AppLanguage.set(MainActivity.this, args.optString("language", "system")); event("updates.changed", updates.snapshot()); respond(id, AppLanguage.snapshot(MainActivity.this), null); return;
+                    AppLanguage.set(MainActivity.this, args.optString("language", "system")); respond(id, AppLanguage.snapshot(MainActivity.this), null); return;
                 }
                 if (action.equals("ui.textSize")) {
                     if (!args.has("percent")) { respond(id, AppTextSize.snapshot(MainActivity.this), null); return; }

@@ -27,7 +27,7 @@ public class ErrorReportsTest {
                 if (offline) throw new IOException("private token/path/account");
                 return obj("challengeId","a".repeat(48),"difficulty",16);
             }
-            reports.add(new JSONObject(body.toString())); return obj("url","https://github.com/nokryong/mobile-codex/issues/99","grouped",true);
+            reports.add(new JSONObject(body.toString())); return obj("url","https://example.invalid/issues/99","grouped",true);
         }
         @Override public void cancel() { cancelled=true; release.countDown(); }
     }
@@ -42,7 +42,7 @@ public class ErrorReportsTest {
     }
     @Test public void reportUiIsPackagedWithoutOpeningAccessToOtherFiles() {
         var assets=RuntimeEnvironment.getApplication().getAssets();
-        assertEquals(200,MainActivity.packagedUiResponse(assets,android.net.Uri.parse("https://appassets.androidplatform.net/reports.js")).getStatusCode());
+        assertEquals(403,MainActivity.packagedUiResponse(assets,android.net.Uri.parse("https://appassets.androidplatform.net/reports.js")).getStatusCode());
         assertEquals(403,MainActivity.packagedUiResponse(assets,android.net.Uri.parse("https://appassets.androidplatform.net/services/diagnostic-relay/lib/github.mjs")).getStatusCode());
     }
     @Test public void httpMetadataDoesNotExposeAndroidsDefaultDeviceFingerprint() throws Exception {
@@ -53,7 +53,7 @@ public class ErrorReportsTest {
         };
         connection.setRequestProperty("User-Agent","PRIVATE_DEVICE_MODEL PRIVATE_BUILD");
         ErrorReports.configureReportConnection(connection);
-        assertEquals("MobileCodex-Diagnostics/1",connection.getRequestProperty("User-Agent"));
+        assertEquals("Codex-Diagnostics/1",connection.getRequestProperty("User-Agent"));
         assertNull(connection.getRequestProperty("Authorization")); assertNull(connection.getRequestProperty("Cookie"));
         assertFalse(connection.getInstanceFollowRedirects()); assertEquals(15000,connection.getReadTimeout());
     }

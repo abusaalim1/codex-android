@@ -1,4 +1,4 @@
-/* Mobile Codex components.
+/* Codex components.
    Values come from visual-system.css tokens; breakpoints live in spacing.css.
    Rules: one surface per level, fills instead of borders, 4px spacing grid,
    44px touch targets with smaller visible shapes where density matters. */

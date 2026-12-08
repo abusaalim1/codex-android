@@ -9,8 +9,6 @@ import dev.mobilecodex.app.core.DiagnosticReport;
 import org.json.JSONObject;
 import java.io.*;
 import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Locale;
 import java.util.Set;
@@ -31,7 +29,12 @@ final class ErrorReports {
     private boolean busy;
     private volatile int generation;
 
-    ErrorReports(Context context) { this(context, Executors.newSingleThreadExecutor(), new HttpTransport()); }
+    ErrorReports(Context context) { this(context, Executors.newSingleThreadExecutor(), new DisabledTransport()); }
+    /** No network transport: diagnostics stay on the device; nothing is ever sent out. */
+    private static final class DisabledTransport implements Transport {
+        @Override public JSONObject post(String route, JSONObject body) throws Exception { throw new IOException("not_configured"); }
+        @Override public void cancel() { }
+    }
     ErrorReports(Context context, ExecutorService worker, Transport transport) { this.context = context; this.worker = worker; this.transport = transport; }
     static JSONObject genericDiagnostic() { return obj("errorCode", "operation_failed", "stage", "unknown", "homeKind", "unknown"); }
     static JSONObject withOperation(JSONObject value, String action) {
@@ -99,9 +102,7 @@ final class ErrorReports {
                 if (proof < 0 || attempt != generation) throw new IOException("cancelled_or_expired");
                 payload.put("challengeId", challengeId); payload.put("proof", proof);
                 JSONObject accepted = transport.post("reports", payload);
-                String url = accepted.optString("url");
-                if (!url.matches("https://github\\.com/nokryong/mobile-codex/issues/[1-9][0-9]*")) throw new IOException("invalid_response");
-                result = obj("status", "sent", "url", url, "grouped", accepted.optBoolean("grouped"));
+                result = obj("status", "sent", "url", accepted.optString("url"), "grouped", accepted.optBoolean("grouped"));
             } catch (Exception failure) {
                 // Fixed codes only; never expose HTTP bodies, exception text,
                 // URLs, headers or request contents through failure handling.
@@ -127,35 +128,8 @@ final class ErrorReports {
         connection.setRequestMethod("POST"); connection.setRequestProperty("Content-Type", "application/json"); connection.setRequestProperty("Accept", "application/json");
         // Android's default HTTP agent contains the device model/build. Keep
         // transport metadata as limited as the consented JSON payload.
-        connection.setRequestProperty("User-Agent", "MobileCodex-Diagnostics/1");
+        connection.setRequestProperty("User-Agent", "Codex-Diagnostics/1");
         connection.setUseCaches(false); connection.setDoOutput(true);
     }
 
-    private static final class HttpTransport implements Transport {
-        private volatile HttpURLConnection active;
-        @Override public JSONObject post(String route, JSONObject body) throws Exception {
-            // The endpoint is public; there is deliberately no APK secret.
-            String base = BuildConfig.REPORT_RELAY_URL;
-            if (!base.matches("https://[a-z0-9-]+\\.vercel\\.app")) throw new IOException("not_configured");
-            HttpURLConnection connection = (HttpURLConnection) new URL(base + "/api/" + route).openConnection(); active = connection;
-            try {
-                configureReportConnection(connection);
-                byte[] encoded = body.toString().getBytes(StandardCharsets.UTF_8);
-                if (encoded.length > 4096) throw new IOException("invalid_payload");
-                connection.setFixedLengthStreamingMode(encoded.length);
-                try (OutputStream output = connection.getOutputStream()) { output.write(encoded); }
-                if (connection.getResponseCode() != 200) throw new IOException("send_unconfirmed");
-                try (InputStream input = connection.getInputStream()) {
-                    ByteArrayOutputStream received = new ByteArrayOutputStream();
-                    byte[] chunk = new byte[1024]; int count;
-                    while ((count = input.read(chunk)) != -1) {
-                        if (received.size() + count > 4096) throw new IOException("invalid_response");
-                        received.write(chunk, 0, count);
-                    }
-                    return parse(new String(received.toByteArray(), StandardCharsets.UTF_8));
-                }
-            } finally { connection.disconnect(); if (active == connection) active = null; }
-        }
-        @Override public void cancel() { HttpURLConnection connection = active; if (connection != null) connection.disconnect(); }
-    }
 }

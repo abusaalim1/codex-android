@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run official CLIs in Mobile Codex's private Linux guest, never external Termux.
+"""Run official CLIs in Codex's private Linux guest, never external Termux.
 
 No project directory is mounted here. All project/phone access goes through
 mobile-mcp.py and the Android host's per-turn scope and approval checks.
@@ -240,7 +240,7 @@ def configure(provider, config, env):
         write_json(Path('/workspace/.agents/mcp_config.json'), mcp)
         agent = Path('/workspace/.agents/agents/mobile-room.md')
         agent.parent.mkdir(parents=True, exist_ok=True)
-        agent.write_text('---\nname: mobile-room\ndescription: Mobile Codex room participant\nmainAgent: true\nsubagent: false\n'
+        agent.write_text('---\nname: mobile-room\ndescription: Codex room participant\nmainAgent: true\nsubagent: false\n'
                          'commandExecutionPolicy: off\ntools: []\n---\n'
                          'Use only the provided mobile MCP tools for project and phone operations.\n', encoding='utf-8')
 
