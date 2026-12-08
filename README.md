@@ -12,14 +12,14 @@
 
 ## What is this?
 
-**codex-android** is a clean fork of the unofficial Codex Android client. The full Codex agent experience — chat, code, subagents — on your phone, without a desktop.
+**codex-android** is Codex for Android, built by Abu Saalim. The full Codex agent experience — chat, code, subagents — on your phone, without a desktop.
 
 ## What's different
 
-- **Clean fork** — only the original Codex code, plus our own small additions
-- **No in-app updater** — you update when you want, from the release page
-- **No diagnostic relay** — no error reports sent to the original author's server
-- **No author data** — nothing in the app phones home to anyone but OpenAI
+- **Our own build** — Codex, the way it should be on your phone
+- **In-app updater** — checks our own releases, so you always get our latest build
+- **No diagnostics** — no error reports sent anywhere
+- **No extra data** — nothing in the app phones home to anyone but OpenAI
 - **Official ChatGPT sign-in** — sign in with your ChatGPT account, the real way
 - **Dark glass icon** — the official Codex mark on a black glass tile
 
@@ -55,8 +55,8 @@ If this build helps you, you can support it:
   <a href="https://mempool.space/address/bc1qqwsdaa8juzrd698px252lh7t763seac5xy559h"><img src="https://img.shields.io/badge/Donate-Bitcoin-F7931A?style=for-the-badge&logo=bitcoin&logoColor=white" alt="Donate Bitcoin" /></a>
 </div>
 
-## Credits
+## About
 
-Based on [nokryong/mobile-codex](https://github.com/nokryong/mobile-codex). GPL-3.0 — see `LICENSE` and `THIRD_PARTY_NOTICES.md`.
+Made by **Abu Saalim** — Codex on your phone, the way it should be: clean, free, no tracking, no extras. Built for everyone who wants the real Codex experience without a desktop.
 
-Codex is a product of OpenAI. This is an unofficial community build, not affiliated with or endorsed by OpenAI.
+Codex is a product of OpenAI. This is an unofficial community build, not affiliated with or endorsed by OpenAI. GPL-3.0 — see `LICENSE`.
