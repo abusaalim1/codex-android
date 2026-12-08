@@ -1,13 +1,35 @@
-# Codex for Android
+<div align="center">
+  <img src="docs/assets/codex-icon-1024.png" width="96" alt="codex-android" />
+  <h1>codex-android</h1>
+  <p><strong>Codex — the autonomous coding agent — running natively on Android.</strong></p>
+  <p>A clean, own build. No extras, no trackers, no surprises.</p>
+  <p>
+    <a href="https://github.com/abusaalim1/codex-android/releases/latest"><img src="https://img.shields.io/github/v/release/abusaalim1/codex-android?style=flat-square" alt="Latest release" /></a>
+    <img src="https://img.shields.io/badge/platform-Android-3DDC84?style=flat-square" alt="Android" />
+    <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License" />
+  </p>
+</div>
 
-Codex — the autonomous coding agent — running natively on your phone. Chat, code and subagents, no desktop needed. Clean community build.
+## What is this?
+
+**codex-android** is a clean fork of the unofficial Codex Android client. The full Codex agent experience — chat, code, subagents — on your phone, without a desktop.
+
+## What's different
+
+- **Clean fork** — only the original Codex code, plus our own small additions
+- **No in-app updater** — you update when you want, from the release page
+- **No diagnostic relay** — no error reports sent to the original author's server
+- **No author data** — nothing in the app phones home to anyone but OpenAI
+- **Official ChatGPT sign-in** — sign in with your ChatGPT account, the real way
+- **Dark glass icon** — the official Codex mark on a black glass tile
 
 ## Install
 
-Download the APK from [Releases](../../releases) and sideload it (ARM64, Android 10+).
+1. Download `Codex.apk` from the [latest release](https://github.com/abusaalim1/codex-android/releases/latest).
+2. Uninstall any old Mobile Codex build first — this build uses a different signing key.
+3. Install the APK and sign in with your ChatGPT account that has Codex access.
 
-- Sign in with a ChatGPT account that has Codex access (device-code sign-in opens in your browser).
-- If Play Protect flags the APK, allow the install from the prompt — this is a sideloaded community build, not a Play Store app.
+> Tip: use a secondary ChatGPT account for third-party clients.
 
 ## Build
 
@@ -23,6 +45,18 @@ npm ci
 
 Signing uses `MOBILE_CODEX_KEYSTORE`, `MOBILE_CODEX_KEY_ALIAS`, `MOBILE_CODEX_STORE_PASSWORD`, `MOBILE_CODEX_KEY_PASSWORD`.
 
-## License
+## Donate
 
-GPL-3.0-only. Upstream Mobile Codex by nokryong and contributors; see `THIRD_PARTY_NOTICES.md`. This is not an official OpenAI app.
+If this build helps you, you can support it:
+
+<div align="center">
+  <a href="upi://pay?pa=aabu.x@fam&pn=Abu%20Saalim&cu=INR"><img src="https://img.shields.io/badge/donate_with-UPI-5F259F?style=for-the-badge" alt="Donate with UPI" /></a>
+  <a href="https://tronscan.org/#/address/TGWr6J4xzfiL5KaVVVuvNZm6CwMuyxZo7s"><img src="https://img.shields.io/badge/Donate-USDT_(TRON)-26A17B?style=for-the-badge&logo=tether&logoColor=white" alt="Donate USDT" /></a>
+  <a href="https://mempool.space/address/bc1qqwsdaa8juzrd698px252lh7t763seac5xy559h"><img src="https://img.shields.io/badge/Donate-Bitcoin-F7931A?style=for-the-badge&logo=bitcoin&logoColor=white" alt="Donate Bitcoin" /></a>
+</div>
+
+## Credits
+
+Based on [nokryong/mobile-codex](https://github.com/nokryong/mobile-codex). GPL-3.0 — see `LICENSE` and `THIRD_PARTY_NOTICES.md`.
+
+Codex is a product of OpenAI. This is an unofficial community build, not affiliated with or endorsed by OpenAI.
