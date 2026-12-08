@@ -149,7 +149,6 @@ html[data-theme=dark] .toggle-switch input:checked + .toggle-track::after { back
 }
 html[data-theme=dark] .brand { background: var(--fill-1); box-shadow: inset 0 0 0 1px var(--border), var(--rim); }
 .brand img { display: block; width: 20px; height: 20px; object-fit: contain; }
-html[data-theme=dark] .brand img, html[data-theme=dark] .welcome-mark img { filter: brightness(0) invert(1); }
 .mobile-tag { display: none; }
 
 .mode-switch {
@@ -1073,6 +1072,6 @@ dialog > .toast { position: sticky; top: 0; bottom: auto; left: auto; z-index: 2
 .report-actions { display:flex; flex-wrap:wrap; gap:8px; }
 .report-error { align-self:center; margin:8px 16px; }
 
-/* CodePet parity: comment on a specific added or removed line. */
+/* Comment on a specific added or removed line. */
 .diff-note-button { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; margin-right: 4px; border: 1px solid currentColor; border-radius: 5px; font: inherit; vertical-align: middle; }
 .diff-note-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

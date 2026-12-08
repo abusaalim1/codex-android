@@ -17,13 +17,12 @@ final class AgentGroup {
     private AgentGroup() {}
     static final String CODEX = "codex";
     /** Invitable agents: member id, provider id, display name. */
-    static final List<String[]> AGENTS = List.of(new String[]{"claude", "claude", "Claude"}, new String[]{"gemini", "agy", "Gemini"}, new String[]{"local", "local", "Local"});
+    static final List<String[]> AGENTS = List.<String[]>of(new String[]{"local", "local", "Local"});
     static final Set<String> MODES = Set.of("chat", "read", "write");
     static final int MAX_CONTEXT = 160000;
     private static final Map<String, List<String>> ALIASES = Map.of(
         CODEX, List.of("codex", "코덱스"),
-        "claude", List.of("claude", "클로드"),
-        "gemini", List.of("gemini", "agy", "antigravity", "제미나이"), "local",List.of("local","로컬"));
+        "local", List.of("local", "로컬"));
     private static final List<String> EVERYONE = List.of("all", "everyone", "모두", "전원");
     private static final Pattern MENTION = Pattern.compile("@([\\p{L}\\p{N}_-]+)");
     private static final Pattern CALLER = Pattern.compile("[\\p{L}\\p{N}_@-]");
@@ -75,20 +74,22 @@ final class AgentGroup {
         return ids;
     }
 
-    // Adapted from CodePet (MIT), see assets/rooms/CODEPET-LICENSE: fenced and inline
-    // code, e-mail addresses, @file:/@app: tokens and paths never call a participant.
+    // Fenced and inline code, e-mail addresses, @file:/@app: tokens and paths never call a participant.
     static String mask(String text) {
-        StringBuilder out = new StringBuilder(text == null ? "" : text);
-        Matcher fenced = Pattern.compile("```[\\s\\S]*?(?:```|$)").matcher(out);
-        while (fenced.find()) for (int i = fenced.start(); i < fenced.end(); i++) out.setCharAt(i, ' ');
-        Matcher inline = Pattern.compile("`[^`\\r\\n]*`").matcher(out);
-        while (inline.find()) for (int i = inline.start(); i < inline.end(); i++) out.setCharAt(i, ' ');
+        if (text == null) return "";
+        StringBuilder out = new StringBuilder(text);
+        blankMatches(out, Pattern.compile("```[\\s\\S]*?(?:```|$)"));
+        blankMatches(out, Pattern.compile("`[^`\\r\\n]*`"));
         return out.toString();
+    }
+    private static void blankMatches(StringBuilder out, Pattern pattern) {
+        Matcher matcher = pattern.matcher(out);
+        while (matcher.find()) for (int i = matcher.start(); i < matcher.end(); i++) out.setCharAt(i, ' ');
     }
     private static boolean matches(String token, String alias) {
         if (!token.toLowerCase(Locale.ROOT).startsWith(alias.toLowerCase(Locale.ROOT))) return false;
         String rest = token.substring(alias.length());
-        // "@codex야" keeps a Korean particle; "@claudette" is a different name.
+        // "@codex야" keeps a Korean particle; "@codex2" is a different name.
         return rest.isEmpty() || !rest.matches("^[A-Za-z0-9_-].*");
     }
     /** Participant ids called in text, in the order they were first mentioned. */

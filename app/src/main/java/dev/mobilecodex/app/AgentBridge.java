@@ -10,7 +10,7 @@ import java.util.concurrent.*;
 import java.util.Set;
 import static dev.mobilecodex.app.core.Json.*;
 
-/** App-owned Node runner for invited Claude/Antigravity agents. No Electron, PC service, or external Termux. */
+/** App-owned Node runner for invited agents. No Electron, PC service, or external Termux. */
 final class AgentBridge implements AutoCloseable {
     interface Host { void request(String method, JSONObject args, Engine.Reply reply); }
     interface Events { void event(String name, JSONObject data); }

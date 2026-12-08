@@ -1,5 +1,5 @@
 /* Invited agents: header participants button, right participants panel, invite sheet,
-   speaker labels in the chat and the Claude Code / Antigravity setup dialog. */
+   speaker labels in the chat. */
 .topbar-actions { display: flex; align-items: center; gap: var(--s-2); flex: none; }
 
 .agent-avatar {
@@ -100,11 +100,11 @@ html[data-theme=dark] .invite-row:has(input:checked) { background: var(--fill-2)
 .agents-toggle .agent-avatar.agent-avatar-image.chat-character { width: 20px; height: 20px; }
 .agent-row .agent-avatar.agent-avatar-image.chat-character { width: 30px; height: 30px; }
 
-/* Group message metadata from CodePet's invocation tracking. */
+/* Group message metadata from invocation tracking. */
 .agent-speaker { flex-wrap: wrap; }
 .agent-call-source, .agent-work-time { font-size: var(--fs-xs); color: var(--muted); font-weight: 400; }
 
-/* CodePet face crops. Profile portraits are separate from optional stickers. */
+/* Avatar face crops. Profile portraits are separate from optional stickers. */
 .agent-avatar.agent-avatar-art { position:relative; overflow:hidden; background:var(--surface); }
 .agent-avatar.agent-avatar-art::before { display:none; }
 .agent-avatar-art > img { position:absolute; display:block; max-width:none; max-height:none; object-fit:cover; border:0; }

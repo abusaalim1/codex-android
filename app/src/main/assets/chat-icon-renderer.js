@@ -1,7 +1,7 @@
 /*
  * ChatGPT assistant-message icon renderer.
  *
- * Bundled CodePet GPT artwork through an image-only same-origin route.
+ * Bundled app icon artwork through an image-only same-origin route.
  * Historical tags and filenames are translated; no remote icon downloads.
  */
 (function () {
@@ -33,7 +33,7 @@
     부탁: '요청', 주세요: '요청', 로딩: '작업중', 진행중: '작업중', 실패: '오류', 문제: '오류',
     뽐내기: '자랑', 잘난척: '자랑', 격려: '응원', 힘내: '응원'
   };
-  const TOKEN = /\[\[\s*(?:icon|codepet_emote)\s*:\s*([^\]\r\n]+?)\s*\]\]|\[\s*([0-9]{2}[^\]\r\n]+?)\s*\]/gi;
+  const TOKEN = /\[\[\s*(?:icon|codex_emote)\s*:\s*([^\]\r\n]+?)\s*\]\]|\[\s*([0-9]{2}[^\]\r\n]+?)\s*\]/gi;
   const STYLE_ID = 'mc-chat-icon-renderer-style';
   const OWNED = '[data-mc-chat-icon-owned="true"]';
   const ASSISTANT = '[data-message-author-role="assistant"],article[data-turn="assistant"]';

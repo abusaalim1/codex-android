@@ -1007,6 +1007,9 @@ public final class Engine {
             if(!Set.of("agents.providers","agents.providers.check","agents.provider.install","agents.provider.login","agents.provider.input","agents.provider.stop","agents.local.models").contains(action)){
                 reply.complete(null,new IOException(t("지원하지 않는 에이전트 요청입니다.")));return;
             }
+            if(action.startsWith("agents.provider.")&&Set.of("claude","agy").contains(args.optString("provider"))){
+                reply.complete(null,new IOException(t("지원하지 않는 에이전트입니다.")));return;
+            }
             if(action.equals("agents.local.models"))try{ProviderSettings.localBase(args.optString("baseUrl"));}
             catch(Exception error){reply.complete(null,error);return;}
             agentRequests.incrementAndGet();
@@ -2725,7 +2728,7 @@ public final class Engine {
         }
         throw new IOException(t("대화를 찾을 수 없습니다."));
     }
-    /** Like CodePet: fork display history, never reuse another CLI's native session. */
+    /** Fork display history, never reuse another CLI's native session. */
     private void forkChat(JSONObject args)throws Exception{
         ensureEngineIdle();
         if(!args.has("expectedThreadId")||!args.has("workspaceKey"))throw new IOException(t("대화가 바뀌었습니다. 현재 대화에서 다시 보내 주세요."));
@@ -3279,7 +3282,7 @@ public final class Engine {
         if (agentBridge != null) { agentBridge.stopAll(); agentBridge.close(); }
         stopCodex();
     }
-    /** Restarts only Codex (sign-in, account switch, config). Claude/Antigravity setup keeps running. */
+    /** Restarts only Codex (sign-in, account switch, config). Invited-agent setup keeps running. */
     private void stopCodex() {
         pendingLogin = null;
         GroupRun run = group; if (run != null) cancelGroup(run);
@@ -3449,7 +3452,7 @@ public final class Engine {
     }
     // ---- Invited agents -------------------------------------------------------------------
     // The chat's message list is the one shared history. Codex answers through its normal
-    // turn; Claude/Antigravity stream concurrently through AgentBridge.
+    // turn; invited agents stream concurrently through AgentBridge.
     private AgentBridge agentBridge() throws Exception {
         if (agentBridge == null) synchronized (this) {
             if (agentBridge == null) agentBridge = new AgentBridge(context, devTools, codexHome.root(), runtimeAliases(), this::roomHost, this::agentBridgeEvent);
@@ -3466,6 +3469,7 @@ public final class Engine {
         if (providers == null) return;
         for (int i = 0; i < providers.length(); i++) {
             JSONObject provider = providers.optJSONObject(i); if (provider == null) continue;
+            if ("claude".equals(provider.optString("id")) || "agy".equals(provider.optString("id"))) continue;
             usageWidgets.provider(provider);
             int at = -1;
             for (int j = 0; j < agentProviders.length(); j++) if (agentProviders.optJSONObject(j).optString("id").equals(provider.optString("id"))) at = j;

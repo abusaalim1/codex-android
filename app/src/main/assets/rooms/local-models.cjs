@@ -1,5 +1,5 @@
 'use strict';
-// Based on CodePet's loopback-only OpenAI-compatible model support.
+// Loopback-only OpenAI-compatible model support.
 // No credentials, redirects, tools, filesystem or remote host connections.
 function localBaseUrl(value) {
   let u;

@@ -7,7 +7,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-/** CodePet artwork and stable aliases for the 32 historical logical icon URLs. */
+/** Bundled character artwork and stable aliases for the 32 historical logical icon URLs. */
 final class BuiltinIcons {
     private static volatile Map<String,String> entries;
     static boolean isEmoteFile(String name) {

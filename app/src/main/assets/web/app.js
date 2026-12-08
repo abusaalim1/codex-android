@@ -1041,14 +1041,14 @@
     for (const textNode of nodes) {
       const text = textNode.nodeValue || '';
       const pattern = streaming
-        ? /\[\[\s*(icon|codepet_emote)\s*:\s*([^\]\r\n]*?)\s*\]\]|\[\[\s*(?:(?:icon|codepet_emote)(?:\s*:\s*[^\]\r\n]*\]?)?|codepet_emot|codepet_emo|codepet_em|codepet_e|codepet_|codepet|codepe|codep|code|ico|cod|ic|co|i|c)?$/gi
-        : /\[\[\s*(icon|codepet_emote)\s*:\s*([^\]\r\n]*?)\s*\]\]|\[\[\s*(?:(?:icon|codepet_emote)(?:\s*:\s*[^\]\r\n]*\]?)?|codepet_emot|codepet_emo|codepet_em|codepet_e|codepet_|codepet|codepe|codep|code|ico|cod|ic|co|i|c)$/gi;
+        ? /\[\[\s*(icon|codex_emote)\s*:\s*([^\]\r\n]*?)\s*\]\]|\[\[\s*(?:(?:icon|codex_emote)(?:\s*:\s*[^\]\r\n]*\]?)?|codex_emot|codex_emo|codex_em|codex_e|codex_|codex|code|ico|cod|ic|co|i|c)?$/gi
+        : /\[\[\s*(icon|codex_emote)\s*:\s*([^\]\r\n]*?)\s*\]\]|\[\[\s*(?:(?:icon|codex_emote)(?:\s*:\s*[^\]\r\n]*\]?)?|codex_emot|codex_emo|codex_em|codex_e|codex_|codex|code|ico|cod|ic|co|i|c)$/gi;
       let match, cursor = 0, changed = false;
       const fragment = document.createDocumentFragment();
       while ((match = pattern.exec(text))) {
         changed = true;
         fragment.append(document.createTextNode(text.slice(cursor, match.index)));
-        const iconName = match[2] === undefined ? null : (match[1].toLowerCase() === 'codepet_emote' ? C.chatEmoteForTag(match[2]) : C.chatIconForTag(match[2]));
+        const iconName = match[2] === undefined ? null : (match[1].toLowerCase() === 'codex_emote' ? C.chatEmoteForTag(match[2]) : C.chatIconForTag(match[2]));
         if (chatIconsEnabled && iconName) {
           const url = characterIconUrl(iconName, pack || undefined);
           const oldIndex = previousIcons.findIndex(image => image.dataset.messageIconKey === iconName && image.getAttribute('src') === url);
@@ -1068,7 +1068,7 @@
     }
   }
   function drawStatusIcons() {
-    for (const [id, name] of [['welcome-character','greeting'], ['activity-character',activityIcon]]) {
+    for (const [id, name] of [['activity-character',activityIcon]]) {
       const host = $(id); host.hidden = !chatIconsEnabled;
       if (!chatIconsEnabled) host.replaceChildren();
       else if (host.dataset.icon !== name || host.dataset.pack !== characterVisualKey() || !host.firstChild) { host.replaceChildren(characterIcon(name)); host.dataset.icon = name; host.dataset.pack = characterVisualKey(); }
@@ -1176,7 +1176,7 @@
     const name = m.agentName || m.agent || 'Codex', label = node('div', null, 'agent-speaker');
     const avatar = agentAvatar(m.agent || 'codex', name);
     label.append(avatar, node('strong', name));
-    const callers = Array.isArray(m.callers) ? [...new Set(m.callers)].map(id => ({user:t('사용자'),codex:'Codex',claude:'Claude',gemini:'Gemini',local:'Local'})[id]).filter(Boolean) : [];
+    const callers = Array.isArray(m.callers) ? [...new Set(m.callers)].map(id => ({user:t('사용자'),codex:'Codex',local:'Local'})[id]).filter(Boolean) : [];
     if (callers.length) label.append(node('span',t('호출: {name}',{name:callers.join(', ')}),'agent-call-source'));
     if (typeof m.workMs === 'number' && Number.isFinite(m.workMs) && m.workMs >= 0) {
       const sec=Math.floor(m.workMs/1000),time=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
@@ -2240,7 +2240,7 @@
     }
     if (!profiles.length) target.append(node('p',t('등록된 계정이 없습니다.'),'empty-note'));
   }
-  let providerSettingsSignature='', peerInstructionRevision='', peerInstructionOriginal='', peerInstructionProvider='claude', peerInstructionLoaded=false, peerInstructionBusy=false;
+  let providerSettingsSignature='';
   function providerCatalog(id){
     if(id==='codex')return (state.models||[]).filter(m=>!m.hidden&&(m.model||m.id)!==LEGACY_PRO_MODEL).map(m=>({id:m.model||m.id,label:m.displayName||m.model||m.id,efforts:(m.supportedReasoningEfforts||[]).map(e=>e.reasoningEffort),fast:[...(m.serviceTiers||[]),...(m.additionalSpeedTiers||[])].some(x=>['fast','priority'].includes(typeof x==='string'?x:x.id))}));
     if(id==='local')return (state.localModels||[]).map(m=>({id:m.key,label:m.label+' · '+m.model,efforts:[]}));
@@ -2259,10 +2259,10 @@
     const key=JSON.stringify([state.providerDefaults,state.localModels,state.models,state.agentProviders,L.language()]);
     if(key!==providerSettingsSignature){
       providerSettingsSignature=key;host.replaceChildren();
-      for(const [id,title] of [['codex','Codex'],['claude','Claude Code'],['agy','Gemini / Antigravity'],['local','Local']]){
+      for(const [id,title] of [['codex','Codex'],['local','Local']]){
         const pref=state.providerDefaults?.[id]||{},card=node('section',null,'devtools-card provider-default-card');
         card.dataset.provider=id;card.append(node('strong',title));
-        const name=node('input');name.type='text';name.maxLength=40;name.value=pref.name||({codex:'Codex',claude:'Claude',agy:'Gemini',local:'Local'})[id];
+        const name=node('input');name.type='text';name.maxLength=40;name.value=pref.name||({codex:'Codex',local:'Local'})[id];
         const alias=node('input');alias.type='text';alias.maxLength=32;alias.value=pref.alias||'';alias.placeholder='my_agent';
         const catalog=providerCatalog(id),model=makeSelect([{id:'',label:t('자동 선택')},...catalog.map(m=>({id:m.id,label:m.label||m.id}))],pref.model||'');
         const effort=node('select'),fast=node('input');fast.type='checkbox';fast.checked=pref.fastMode===true;
@@ -2306,28 +2306,6 @@
     $('quota-delegation-save').disabled=busy;
     panel.querySelectorAll('[data-provider-save]').forEach(b=>b.disabled=busy);
     $('widget-enabled').disabled=busy;
-  }
-  async function loadPeerInstructions(provider=peerInstructionProvider){
-    if(peerInstructionBusy)return;
-    if(peerInstructionLoaded&&$('peer-instructions-editor').value!==peerInstructionOriginal&&!confirm(t('저장하지 않은 지침을 다시 불러올까요?'))){$('peer-instructions-provider').value=peerInstructionProvider;return;}
-    peerInstructionBusy=true;peerInstructionLoaded=false;peerInstructionProvider=provider;
-    const editor=$('peer-instructions-editor');editor.disabled=true;$('peer-instructions-save').disabled=true;
-    $('peer-instructions-provider').disabled=true;
-    $('peer-instructions-status').textContent=t('지침을 불러오는 중…');
-    try{const result=await call('instructions.provider.read',{provider});
-      peerInstructionRevision=result.revision;peerInstructionOriginal=result.content||'';editor.value=peerInstructionOriginal;peerInstructionLoaded=true;
-      $('peer-instructions-path').textContent=result.path||'';$('peer-instructions-status').textContent=t('저장된 지침을 편집할 수 있습니다.');
-    }catch(error){$('peer-instructions-status').textContent=error.message;editor.value='';$('peer-instructions-path').textContent='';}
-    finally{peerInstructionBusy=false;$('peer-instructions-provider').disabled=false;editor.disabled=!peerInstructionLoaded;$('peer-instructions-save').disabled=!peerInstructionLoaded;}
-  }
-  async function savePeerInstructions(){
-    if(peerInstructionBusy||!peerInstructionLoaded)return;
-    peerInstructionBusy=true;const editor=$('peer-instructions-editor'),content=editor.value;
-    $('peer-instructions-save').disabled=true;$('peer-instructions-provider').disabled=true;
-    try{const result=await call('instructions.provider.save',{provider:peerInstructionProvider,revision:peerInstructionRevision,content});
-      peerInstructionRevision=result.revision;peerInstructionOriginal=result.content||'';$('peer-instructions-status').textContent=t('저장했습니다. 다음 요청부터 적용됩니다.');
-    }catch(error){$('peer-instructions-status').textContent=error.message;}
-    finally{peerInstructionBusy=false;$('peer-instructions-provider').disabled=false;$('peer-instructions-save').disabled=false;}
   }
   function selectSettingsTab(name) {
     if (name === 'account') agentUi?.refreshProviders();
@@ -2602,13 +2580,7 @@
     else if (name === 'viewport') { document.body.classList.toggle('keyboard-open', !!data.keyboardVisible); viewportChanged(); }
     else if (name === 'theme') document.documentElement.dataset.theme = data.theme === 'dark' ? 'dark' : 'light';
     else if (name === 'notification.open') { const resume = data.threadId ? call('chat.resume', {id:data.threadId}) : Promise.resolve(); resume.then(() => nextRequest()).catch(error => toast(error.message)); }
-    else if (name === 'widget.open') {
-      if (data.provider === 'claude' || data.provider === 'agy') {
-        selectSettingsTab('account'); show('settings-dialog'); sidebar(false);
-        document.querySelector('.provider-account[data-provider="' + data.provider + '"]')?.scrollIntoView({block:'start'});
-        agentUi?.refreshProviders();
-      } else openAccountSettings();
-    }
+    else if (name === 'widget.open') { openAccountSettings(); }
     else if (name === 'notifications.changed') { window.refreshNotificationSettings?.(); }
     else if (name === 'back') window.mobileCodexBack();
   };
@@ -2846,7 +2818,7 @@
     if (selected === 'updates') loadUpdates();
   }));
   on('device-code', async () => { if (login) { await call('ui.copyCode', {code: login.userCode}); toast(t('코드를 복사했습니다.')); } });
-  on('open-login', () => login && call('ui.loginBrowser', {url: login.verificationUrl}));
+  on('open-login', async () => { if (!login) return; try { await call('ui.copyCode', {code: login.userCode}); toast(t('코드를 복사했습니다.')); } catch {} call('ui.loginBrowser', {url: login.verificationUrl}); });
   $('login-dialog').addEventListener('close', () => { if (login?.loginId) call('auth.cancel', {loginId: login.loginId}).catch(() => {}); login = null; });
   on('account-add', () => startLogin(true));
   on('restart', async () => { await call('runtime.stop'); await call('runtime.start'); }); on('engine-stop', () => call('runtime.stop')); on('logout', async () => { if (!C.isLoggedIn(state.account)) return startLogin(false); if (!confirm(t('현재 계정을 이 기기에서 로그아웃할까요?'))) return; await call('auth.logout'); });
@@ -2873,9 +2845,6 @@
   on('chat-icons-toggle', setChatIcons, 'change');
   $('chat-icons-toggle').checked = chatIconsEnabled; drawStatusIcons(); syncChatIcons();
   on('instructions-reload', loadInstructions); on('instructions-save', saveInstructions);
-  on('peer-instructions-reload',()=>loadPeerInstructions($('peer-instructions-provider').value));
-  on('peer-instructions-provider',()=>loadPeerInstructions($('peer-instructions-provider').value),'change');
-  on('peer-instructions-save',savePeerInstructions);
   on('provider-model-refresh',()=>agentUi?.refreshProviders(true));
   on('local-model-discover',async()=>{
     const baseUrl=$('local-model-url').value.trim();const result=await call('agents.local.models',{baseUrl});

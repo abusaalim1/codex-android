@@ -78,7 +78,7 @@ final class FloatingChat implements Engine.Ui {
         GradientDrawable circle = new GradientDrawable(); circle.setShape(GradientDrawable.OVAL); circle.setColor(Color.WHITE);
         view.setBackground(circle); view.setClipToOutline(true); view.setLayoutParams(new LinearLayout.LayoutParams(size, size)); return view;
     }
-    /** The same cropped CodePet face as the group chat. The status dot still signals activity. */
+    /** The same cropped app icon as the group chat. The status dot still signals activity. */
     @SuppressWarnings("deprecation")
     private android.graphics.Bitmap faceBitmap(String name) {
         return faces.computeIfAbsent("gpt-profile", key -> {

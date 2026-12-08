@@ -1,10 +1,8 @@
-/* Invited agents: the + menu invite sheet, the right-hand participants panel and
-   the Claude Code / Antigravity account cards. The chat itself stays in app.js. */
+/* Invited agents: the + menu invite sheet and the right-hand participants panel.
+   Only Codex and user-configured local models exist here. The chat itself stays in app.js. */
 (() => {
   'use strict';
   const AGENTS = [
-    {id:'claude', provider:'claude', name:'Claude', account:'Claude Code'},
-    {id:'gemini', provider:'agy', name:'Gemini', account:'Antigravity (Gemini)'},
     {id:'local',provider:'local',name:'Local',account:'Local'},
   ];
   const EFFORTS = {none:'None', minimal:'Minimal', low:'Light', medium:'Medium', high:'High', xhigh:'Extra High', max:'Max', ultra:'Ultra'};
@@ -15,14 +13,14 @@
     const $ = id => document.getElementById(id);
     const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
     const btn = (text, fn, cls = 'secondary-button') => { const e = el('button', text, cls); e.type = 'button'; e.onclick = () => Promise.resolve().then(fn).catch(error => toast(error.message)); return e; };
-    const catalog = [], expanded = new Set(), setupStates = new Map(), accountCards = new Map();
-    let providerCheck = null, setupView = null, panelSignature = '', inviteSignature = '', historySignature='', clockState=null, clockReceivedAt=0;
+    const catalog = []; const expanded = new Set();
+    let providerCheck = null, panelSignature = '', inviteSignature = '', historySignature='', clockState=null, clockReceivedAt=0;
     const providerOf = id => AGENTS.find(a => a.id === id)?.provider || id;
     const cap = id => id==='local'?{id:'local',state:(getState().localModels||[]).length?'ready':'unavailable',
       models:(getState().localModels||[]).map(m=>({id:m.key,label:m.label+' · '+m.model,efforts:[]}))}:catalog.find(c=>c.id===providerOf(id))||{};
     const inviteAgents=()=>AGENTS.filter(a=>a.id!=='local'||(getState().localModels||[]).length||agents().some(x=>x.id==='local'));
     const accountName = provider => AGENTS.find(a => a.provider === provider)?.account || provider;
-    const agents = () => (getState().agents || []).filter(a => a.enabled !== false);
+    const agents = () => (getState().agents || []).filter(a => a.enabled !== false && a.id !== 'claude' && a.id !== 'gemini');
     const defaultsFor = id => {
       const models=cap(id).models||[],pref=getState().providerDefaults?.[providerOf(id)]||{};
       const model=pref.model?models.find(m=>m.id===pref.model):models.find(m=>m.isDefault)||models[0];
@@ -30,16 +28,15 @@
       return {model:pref.model||model?.id||'',effort:pref.effort|| (efforts.includes(model?.defaultEffort)?model.defaultEffort:efforts[0]||'')};
     };
     function mergeProviders(list) {
-      for (const p of list || []) { const at = catalog.findIndex(c => c.id === p.id); if (at < 0) catalog.push(p); else catalog[at] = p; }
-      renderAccounts(); renderPanel(); if (!$('invite-dialog').hidden && $('invite-dialog').open) renderInvite();
+      for (const p of list || []) { if (p.id === 'claude' || p.id === 'agy') continue; const at = catalog.findIndex(c => c.id === p.id); if (at < 0) catalog.push(p); else catalog[at] = p; }
+      renderPanel(); if (!$('invite-dialog').hidden && $('invite-dialog').open) renderInvite();
     }
     async function refreshProviders(force = false) {
       if (providerCheck) return providerCheck;
       providerCheck = call('agents.providers.check', {force}).then(result => mergeProviders(result.providers)).catch(error => {
-        for (const ui of accountCards.values()) { ui.status.textContent = t('상태 확인 실패'); ui.detail.textContent = error.message; }
         $('invite-status').textContent = error.message;
-      }).finally(() => { providerCheck = null; renderAccounts(); });
-      renderAccounts(); return providerCheck;
+      }).finally(() => { providerCheck = null; });
+      return providerCheck;
     }
     const setAgents = changes => call('chat.agents.set', {agents:changes});
 
@@ -72,7 +69,7 @@
     }
     window.setInterval(updateClocks,1000);
     function invocationAccount(row,state){
-      const agent=row.agent==='codex'?'Codex':row.agent==='claude'?'Claude':row.agent==='gemini'?'Gemini':row.agent;
+      const agent=row.agent==='codex'?'Codex':row.agent;
       const account=(state.accounts||[]).find(a=>a.key&&a.key===row.accountKey);
       return agent+(account?' · '+(account.label||account.email||''):row.agent==='codex'&&row.accountKey?' · '+row.accountKey.slice(0,10):'');
     }
@@ -95,7 +92,7 @@
       for(const row of rows){const label=invocationAccount(row,state),key=row.agent+'|'+(row.accountKey||'');const current=counts.get(key)||{label,n:0,user:0,peer:0};current.n++;if(row.callers?.includes('user'))current.user++;else if(row.callers?.length)current.peer++;counts.set(key,current);}
       for(const v of counts.values())body.append(el('p',v.label+' · '+t('{count}회 호출',{count:v.n})+' · '+t('사용자 {user} / 동료 {peer}',{user:v.user,peer:v.peer}),'agent-invocation-summary'));
       const list=el('div',null,'agent-invocation-rows'),statusLabels={running:'실행 중',completed:'완료',failed:'실패',interrupted:'중단',unknown:'종료 상태 확인 불가'};
-      const callers={user:t('사용자'),codex:'Codex',claude:'Claude',gemini:'Gemini'};
+      const callers={user:t('사용자'),codex:'Codex'};
       for(const row of rows){
         const item=el('div',null,'agent-invocation-row');
         const source=(row.callers||[]).map(id=>callers[id]).filter(Boolean).join(', ');
@@ -135,12 +132,10 @@
         : [{id:'', label:t(info.state === 'ready' ? '모델 목록 조회 실패' : '로그인 후 모델 조회')}], agent.model, agent.name + ' ' + t('모델'));
       model.disabled = !available.length;
       const chosen = available.find(m => m.id === (agent.model || model.value)), values = chosen?.efforts || [];
-      const effort = select(effortOptions(values, agent.provider === 'agy' ? '모델별 설정에 포함' : chosen?.effortSupported === false ? '추론 강도 조절 미지원' : '추론 설정 정보 없음'), agent.effort, agent.name + ' ' + t('추론'));
+      const effort = select(effortOptions(values, chosen?.effortSupported === false ? '추론 강도 조절 미지원' : '추론 설정 정보 없음'), agent.effort, agent.name + ' ' + t('추론'));
       effort.disabled = !values.length;
       const mode = select((agent.id==='local'?MODES.slice(0,1):MODES).map(m => ({id:m.id, label:t(m.label)})), agent.mode || 'chat', agent.name + ' ' + t('권한'));
       const approvalOptions = [{id:'ask', label:t('승인 받기')}];
-      if (agent.provider === 'claude' && info.state === 'ready' && info.nativeAutoReview && !info.autoReviewUnavailableModels?.includes(agent.model))
-        approvalOptions.push({id:'auto-review', label:t('자동 검토')});
       approvalOptions.push({id:'allow-all', label:t('모두 허용')});
       const approvalValue = agent.approvalMode || 'ask', supported = approvalOptions.some(o => o.id === approvalValue);
       if (!supported) approvalOptions.unshift({id:'', label:t('승인 방식 선택')});
@@ -245,172 +240,7 @@
       finally { $('invite-confirm').disabled = !picks.size; }
     }
 
-    // ---- Account cards and CLI setup (Settings → Account) ------------------------------
-    const providerIds = ['claude', 'agy'];
-    function setupState(id) { if (!setupStates.has(id)) setupStates.set(id, {running:false, text:'', screen:null, loginLink:null, action:'login'}); return setupStates.get(id); }
-    /** Claude's /usage rows are English sentences; name the common ones in the app's language. */
-    function usageLabel(label) {
-      if (/^current session$/i.test(label)) return t('현재 세션');
-      const week = label.match(/^current week \((.+)\)$/i);
-      if (week) return t('이번 주') + ' · ' + (/^all models$/i.test(week[1]) ? t('전체 모델') : week[1]);
-      return label;
-    }
-    /** Usage limits a provider reported while checking its status (both CLIs print them for /usage). */
-    function usageRows(info) {
-      if (info.state !== 'ready' || !Array.isArray(info.usage)) return [];
-      return info.usage.filter(u => Number.isFinite(u.remainingPercent)).map(u => {
-        const seconds = Math.floor(Date.parse(u.resetsAt) / 1000), resetTime = Number.isSafeInteger(seconds) ? usageTime(seconds) : '';
-        // Claude's session is its 5-hour window.
-        const limit = String(u.limit || ''), duration = /week/i.test(limit) ? t('주간 한도') : /session|5.?hour|five.?hour/i.test(limit) ? t('5시간 한도') : /day|daily/i.test(limit) ? t('일간 한도') : t('사용 한도');
-        return {label:usageLabel(String(u.label || '')), remaining:Math.max(0, Math.min(100, u.remainingPercent)), resetTime,
-          reset:u.resetText ? t('재설정 {time}', {time:String(u.resetText)}) : t('초기화 시각 확인 불가'), duration};
-      });
-    }
-    function renderAccounts() { for (const [id, ui] of accountCards) {
-      const info = catalog.find(c => c.id === id) || {}, progress = setupState(id), name = accountName(id);
-      ui.status.textContent = t(progress.running ? (progress.action === 'install' ? '설치 중…' : '로그인 진행 중…') : PROVIDER_STATE[info.state] || '확인 전');
-      ui.detail.textContent = info.reason || info.version || t('설치 및 로그인 상태를 확인해 주세요.');
-      // The card already names the provider; the button says only what it does.
-      ui.login.textContent = t(progress.running ? '진행 보기' : info.state === 'ready' ? '다시 로그인' : '로그인');
-      ui.login.setAttribute('aria-label', name + ' ' + ui.login.textContent);
-      ui.install.setAttribute('aria-label', name + ' ' + t('CLI 설치 / 업데이트'));
-      ui.login.disabled = !progress.running && info.state === 'missing'; ui.install.disabled = progress.running;
-      ui.refresh.disabled = !!providerCheck || progress.running;
-      ui.usage.replaceChildren(...usageRows(info).map(usageGauge)); ui.usage.hidden = !ui.usage.childElementCount;
-    } }
-    function mountAccounts() {
-      const profiles = document.querySelector('.account-profiles-card'); if (!profiles) return;
-      const container = el('div', null, 'provider-accounts'); container.id = 'provider-accounts'; profiles.after(container);
-      for (const id of providerIds) {
-        const name = accountName(id), card = el('section', null, 'devtools-card provider-account'); card.dataset.provider = id;
-        const heading = el('div', null, 'card-heading'), copy = el('span'), label = el('strong', name), state = el('small');
-        label.id = 'account-' + id + '-title'; state.id = 'account-' + id + '-status'; state.setAttribute('role', 'status'); copy.append(label, state);
-        card.setAttribute('aria-labelledby', label.id);
-        const refresh = btn(t('상태 확인'), () => refreshProviders(true)); refresh.setAttribute('aria-label', name + ' ' + t('상태 확인')); heading.append(copy, refresh);
-        const detail = el('p', null, 'muted'), actions = el('div', null, 'provider-account-actions');
-        const login = btn(t('로그인'), () => setup(id, 'login'), 'primary-button'), install = btn(t('CLI 설치 / 업데이트'), () => setup(id, 'install'));
-        login.id = 'account-' + id + '-login'; install.id = 'account-' + id + '-install'; actions.append(login, install);
-        const usage = el('div', null, 'usage-limits provider-usage'); usage.id = 'account-' + id + '-usage'; usage.hidden = true;
-        card.append(heading, detail, usage, actions); container.append(card); accountCards.set(id, {status:state, detail, login, install, refresh, usage});
-      }
-      const prerequisite = el('div', null, 'provider-account-prerequisite');
-      prerequisite.append(el('p', t('Claude Code·Antigravity는 앱 내 Linux 환경 설치 및 활성화가 필요합니다.'), 'muted'), btn(t('Linux 환경 설정'), openLinuxSettings));
-      container.append(prerequisite); renderAccounts();
-    }
-    function setupDialog(label) {
-      const d = el('dialog', null, 'agent-setup-dialog'), top = el('div', null, 'dialog-head'), h = el('h2', label);
-      top.append(h, btn(t('닫기'), () => d.close())); d.append(top); d.setAttribute('aria-label', label);
-      document.body.append(d); d.addEventListener('close', () => d.remove()); d.showModal(); return d;
-    }
-    function drawSetup() {
-      if (!setupView) return;
-      const {id, output, links, entry, inputButtons, pageButtons, codeHint, stop, retry, summary, finish} = setupView, progress = setupState(id);
-      const terminalText = progress.screen === null ? progress.text
-        : progress.screen + (progress.running ? '' : '\n' + progress.text);
-      if (output.textContent !== terminalText) {
-        const scroll = output.scrollTop;
-        output.textContent = terminalText;
-        output.scrollTop = progress.screen === null || !progress.running ? output.scrollHeight : scroll;
-      }
-      summary.textContent = t(progress.running ? (progress.action === 'install' ? '설치 중 질문이 나오면 아래에서 응답해 주세요.' : '브라우저에서 로그인하고 필요한 코드를 입력해 주세요. 첫 설정까지 마치면 \'로그인 마침\'을 눌러 주세요.') : '작업이 종료되었습니다. 계정에서 연결 상태를 확인해 주세요.');
-      entry.disabled = !progress.running; for (const button of inputButtons) button.disabled = !progress.running; stop.disabled = !progress.running; retry.hidden = progress.running;
-      // agy stays open as an agent after signing in; finishing closes it and rechecks the account.
-      finish.hidden = !progress.running || progress.action !== 'login';
-      const pager = progress.running && id === 'agy' && /shift\+up\/down\s+Navigate/i.test(terminalText);
-      for (const button of pageButtons) button.hidden = !pager;
-      // OSC links stay in memory only. Never open a guessed URL from the AGY screen.
-      const urls = !progress.running || progress.action !== 'login' ? []
-        : id === 'agy' ? (progress.loginLink ? [progress.loginLink] : [])
-        : signInUrls(terminalText);
-      codeHint.hidden = id !== 'agy' || !urls.length;
-      links.replaceChildren(...urls.slice(-2).map(url => {
-        const row = el('div', null, 'provider-login-link');
-        const copy = btn(t('주소 복사'), async () => { await call('ui.copyCode', {code:url}); toast(t('로그인 주소를 복사했습니다.')); });
-        row.append(btn(t('브라우저에서 로그인'), () => call('ui.providerLoginBrowser', {url}), 'primary-button'), copy, el('small', new URL(url).host, 'muted'));
-        return row;
-      }));
-    }
-    /** Sign-in URLs in CLI output. A URL that a terminal wrapped onto the following lines is joined back. */
-    function signInUrls(text) {
-      const lines = String(text).replace(/\r/g, '').split('\n'), found = [];
-      const separator = line => /^\s*[-─━═_]{3,}\s*$/.test(line);
-      for (let i = 0; i < lines.length; i++) {
-        if (separator(lines[i])) {
-          let end = i + 1;
-          while (end < lines.length && !separator(lines[end])) end++;
-          // agy wraps its URL, including blank lines, between horizontal rules.
-          // Wait for the closing rule so a partial streaming chunk cannot be opened.
-          if (end === lines.length) break;
-          const url = lines.slice(i + 1, end).join('').replace(/\s/g, '');
-          if (/^https:\/\/[^<>"'\x1b]+$/.test(url)) {
-            try { if (new URL(url).protocol === 'https:') found.push(url); } catch {}
-            i = end;
-          } else i = end - 1; // Adjacent rules or a heading may precede the URL block.
-          continue;
-        }
-        const match = lines[i].match(/https:\/\/[^\s<>"'\x1b]+/); if (!match) continue;
-        let part = match[0], url = part;
-        // Join only while the URL ran to the end of its line and the next line holds URL characters alone.
-        while (lines[i].trimEnd().endsWith(part) && /^[A-Za-z0-9\-._~:/?#[\]@!$&()*+,;=%]+$/.test(lines[i + 1] || '')) { part = lines[++i]; url += part; }
-        try { if (new URL(url).protocol === 'https:') found.push(url); } catch {}
-      }
-      return [...new Set(found)];
-    }
-    function agyOAuthLink(value) {
-      if (typeof value !== 'string' || value.length > 4096 ||
-          !value.startsWith('https://accounts.google.com/o/oauth2/auth?') ||
-          /[^!-~]|[<>"']/.test(value)) return null;
-      try {
-        const url = new URL(value), q = url.searchParams;
-        const one = key => q.getAll(key).length === 1 && q.get(key);
-        return !url.hash && one('redirect_uri') === 'https://antigravity.google/oauth-callback' &&
-          one('response_type') === 'code' && one('code_challenge_method') === 'S256' &&
-          ['client_id', 'state', 'code_challenge', 'scope'].every(one) ? value : null;
-      } catch { return null; }
-    }
-    async function startSetup(id, action) {
-      const progress = setupState(id); if (progress.running) return;
-      Object.assign(progress, {action, running:true, screen:null, loginLink:null, text:t(action === 'install' ? 'CLI 설치를 시작합니다.' : '로그인을 시작합니다.') + '\n'}); renderAccounts(); drawSetup();
-      try { await call('agents.provider.' + action, {provider:id}); }
-      catch (error) { progress.running = false; progress.text += '\n' + error.message; renderAccounts(); drawSetup(); }
-    }
-    async function setup(id, action) {
-      if (setupView) setupView.dialog.close();
-      const progress = setupState(id), activeAction = progress.running ? progress.action : action, name = accountName(id);
-      const d = setupDialog(t(activeAction === 'install' ? '{provider} 설치' : '{provider} 로그인', {provider:name}));
-      const output = el('pre', null, 'agent-terminal'), links = el('div', null, 'provider-login-links'), summary = el('p', null, 'muted');
-      output.id = 'agent-setup-output'; output.setAttribute('aria-live', 'polite'); links.id = 'agent-login-links';
-      const entry = el('input'); entry.type = activeAction === 'install' ? 'text' : 'password'; entry.autocomplete = 'off'; entry.autocapitalize = 'off'; entry.spellcheck = false;
-      entry.placeholder = t(activeAction === 'install' ? '예: y 또는 n' : '로그인 코드 또는 터미널 입력');
-      const send = text => call('agents.provider.input', {provider:id, text});
-      const submit = async () => { const text = entry.value; await send(text.replace(/[\r\n]+$/, '') + '\n'); entry.value = ''; };
-      const sendInput = btn(t('입력 전송'), submit), enter = btn('Enter', () => send('\n')), stop = btn(t('취소 / 종료'), () => call('agents.provider.stop', {provider:id})), retry = btn(t('다시 시도'), () => startSetup(id, activeAction));
-      const yes = btn('y', () => send('y\n')), no = btn('n', () => send('n\n'));
-      const up = btn('↑', () => send('\x1b[A')), down = btn('↓', () => send('\x1b[B'));
-      up.setAttribute('aria-label', t('이전 항목')); down.setAttribute('aria-label', t('다음 항목'));
-      const tab = btn('Tab', () => send('\t')), escape = btn('Esc', () => send('\x1b'));
-      const pageUp = btn(t('위로 스크롤'), () => send('\x1b[1;2A')), pageDown = btn(t('아래로 스크롤'), () => send('\x1b[1;2B'));
-      const quickInputs = el('div', null, 'provider-terminal-keys'); quickInputs.append(yes, no, up, down, tab, enter, escape, pageUp, pageDown); yes.hidden = no.hidden = activeAction !== 'install';
-      entry.onkeydown = e => {
-        if (e.isComposing || e.defaultPrevented) return;
-        const choice = e.key === 'ArrowUp' ? up : e.key === 'ArrowDown' ? down : null;
-        if (choice && id === 'agy' && activeAction === 'login' && !entry.value &&
-            !e.altKey && !e.ctrlKey && !e.metaKey) {
-          const button = e.shiftKey ? (choice === up ? pageUp : pageDown) : choice;
-          if (!button.hidden) { e.preventDefault(); button.click(); }
-        } else if (e.key === 'Enter') {
-          e.preventDefault(); submit().catch(error => toast(error.message));
-        }
-      };
-      const inputField = el('label', null, 'option-field'); inputField.append(el('span', t(activeAction === 'install' ? '설치 입력' : '로그인 입력')), entry);
-      const finish = btn(t('로그인 마침'), () => call('agents.provider.stop', {provider:id}), 'primary-button agent-finish');
-      const codeHint = el('p', t('브라우저에서 인증 코드를 받았다면 아래 로그인 입력란에 붙여넣으세요.'), 'muted');
-      codeHint.hidden = true;
-      d.append(summary, links, output, quickInputs, codeHint, inputField, sendInput, finish, stop, retry, btn(t('Linux 환경 설정'), () => { d.close(); openLinuxSettings(); }));
-      const view = {id, dialog:d, output, links, entry, inputButtons:[sendInput, enter, yes, no, up, down, tab, escape, pageUp, pageDown], pageButtons:[pageUp, pageDown], codeHint, stop, retry, summary, finish}; setupView = view;
-      d.addEventListener('close', () => { entry.value = ''; if (setupView === view) setupView = null; });
-      drawSetup(); if (!progress.running) await startSetup(id, action);
-    }
+    function mountAccounts() {}
 
     // ---- Wiring -------------------------------------------------------------------------------
     $('composer-invite').addEventListener('click', () => openInvite().catch(error => toast(error.message)));
@@ -426,24 +256,6 @@
     function event(name, data) {
       if (name === 'agents.error') toast(data.message);
       if (name === 'agents.providers') mergeProviders(data.providers);
-      if (name === 'agents.setup' && providerIds.includes(data.provider)) {
-        const progress = setupState(data.provider);
-        if (data.kind === 'inputResult') {
-          if (data.ok === false && data.reason === 'input_queue_full' && setupView?.id === data.provider)
-            toast(t('터미널 입력 대기열이 가득 찼습니다. 잠시 후 다시 보내 주세요.'));
-          return;
-        }
-        if (data.kind === 'started') { progress.running = true; progress.action = data.action; progress.loginLink = null; }
-        if (data.kind === 'exit') { progress.running = false; progress.loginLink = null; refreshProviders(); }
-        if (data.kind === 'screen') progress.screen = String(data.text || '').slice(-24000);
-        else if (data.kind === 'loginLink') {
-          if (data.provider === 'agy' && progress.running && progress.action === 'login') {
-            const link = agyOAuthLink(data.url);
-            if (link) progress.loginLink = link;
-          }
-        } else progress.text = (progress.text + (data.text || (data.kind === 'exit' ? '\n' + t('종료 코드: ') + data.code : ''))).slice(-24000);
-        renderAccounts(); if (setupView?.id === data.provider) drawSetup();
-      }
     }
     /** Participants in a mention autocomplete: everyone in this chat, then @all. */
     function mentionChoices(query) {
@@ -457,7 +269,7 @@
       if (getState().agentProviders?.length) for (const p of getState().agentProviders) if (!catalog.some(c => c.id === p.id && JSON.stringify(c) === JSON.stringify(p))) { mergeProviders(getState().agentProviders); break; }
       renderPanel(); if($('invite-dialog')?.open)renderInvite();
     }
-    function localize() { document.getElementById('provider-accounts')?.remove(); accountCards.clear(); mountAccounts(); panelSignature = ''; inviteSignature = ''; renderPanel(); }
+    function localize() { mountAccounts(); panelSignature = ''; inviteSignature = ''; renderPanel(); }
     return {event, render, refreshProviders, localize, mentionChoices, grouped:() => agents().length > 0, closePanel:() => setPanelOpen(false)};
   }};
 })();

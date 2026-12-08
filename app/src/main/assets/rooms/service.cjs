@@ -1,5 +1,5 @@
 'use strict';
-// Runs invited Claude/Antigravity turns for the Engine. The Engine owns the
+// Runs invited-agent turns for the Engine. The Engine owns the
 // conversation, its order and its history; this process only drives the CLIs.
 const {CliProvider,lines,turnImages}=require('./providers.cjs');
 const {listLocalModels,runLocalModel}=require('./local-models.cjs');
