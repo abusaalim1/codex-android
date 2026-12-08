@@ -444,6 +444,16 @@ def safe_tar_members(archive: tarfile.TarFile) -> Iterable[tarfile.TarInfo]:
             raise PackagingError(f"unsupported tar member type: {member.name!r}")
         if member.issym():
             link = member.linkname.replace("\\", "/")
+            if link.startswith("/data/data/com.termux/files/"):
+                # Absolute Termux-prefix links are payload-relative in this
+                # app: rewrite them to a relative link inside the archive
+                # root so the payload resolver can follow them. (Newer
+                # python-pip ships cacert.pem as an absolute link to the
+                # Termux etc/tls/cert.pem; the payload's own copy is the
+                # target.) The resolved-path check below still applies.
+                target = posixpath.normpath("data/data/com.termux/files/" + link[len("/data/data/com.termux/files/"):])
+                link = posixpath.relpath(target, posixpath.dirname(normalized))
+                member.linkname = link
             resolved = posixpath.normpath(posixpath.join(posixpath.dirname(normalized), link))
             if link.startswith("/") or resolved.startswith("../"):
                 raise PackagingError(f"unsafe tar symlink: {member.name!r}")

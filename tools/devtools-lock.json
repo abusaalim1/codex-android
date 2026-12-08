@@ -9,15 +9,15 @@
     {
       "architecture": "aarch64",
       "depends": "resolv-conf",
-      "filename": "pool/main/c/c-ares/c-ares_1.34.8_aarch64.deb",
+      "filename": "pool/main/c/c-ares/c-ares_1.34.9_aarch64.deb",
       "homepage": "https://c-ares.org/",
       "license": "MIT",
       "name": "c-ares",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/c-ares/build.sh",
       "recipeVersion": "1.34.8",
       "recipeVersionMatches": true,
-      "sha256": "7681fc23e822d7988ba8b2adf3468f93ae68f724dda365cff1385096a9fa87e6",
-      "size": 194924,
+      "sha256": "623d84855e176f3f2a415d24c0e1d2f529356f4b5439bb3313e6d7ff0da4585c",
+      "size": 200208,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -25,20 +25,20 @@
           "url": "https://github.com/c-ares/c-ares/archive/refs/tags/v1.34.8.tar.gz"
         }
       ],
-      "version": "1.34.8"
+      "version": "1.34.9"
     },
     {
       "architecture": "all",
       "depends": "",
-      "filename": "pool/main/c/ca-certificates/ca-certificates_1:2026.08.13_all.deb",
+      "filename": "pool/main/c/ca-certificates/ca-certificates_1:2026.12.03_all.deb",
       "homepage": "https://curl.se/docs/caextract.html",
       "license": "MPL-2.0",
       "name": "ca-certificates",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/ca-certificates/build.sh",
       "recipeVersion": "1:2026.08.13",
       "recipeVersionMatches": true,
-      "sha256": "8e894fb885da738b4ca9a7932703e414d730fa32e78aba33046a747822547d5a",
-      "size": 105404,
+      "sha256": "88f0589eed0543064cf74b3c327e5dfe17a83dd00081e285c778872fddce7540",
+      "size": 103900,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -46,7 +46,7 @@
           "url": "https://curl.se/ca/cacert-2026-08-13.pem"
         }
       ],
-      "version": "1:2026.08.13"
+      "version": "1:2026.12.03"
     },
     {
       "architecture": "aarch64",
@@ -72,15 +72,15 @@
     {
       "architecture": "aarch64",
       "depends": "libcurl, libexpat, libiconv, less, openssl, pcre2, zlib",
-      "filename": "pool/main/g/git/git_2.55.0_aarch64.deb",
+      "filename": "pool/main/g/git/git_2.56.1-1_aarch64.deb",
       "homepage": "https://git-scm.com/",
       "license": "GPL-2.0",
       "name": "git",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/git/build.sh",
       "recipeVersion": "2.55.0",
       "recipeVersionMatches": true,
-      "sha256": "21b16fa06837e5bf94ad257da532c40eb049c120d21f6cb60a6411c0bcee7197",
-      "size": 4486868,
+      "sha256": "511a3bc1ea4798601cfe486a72fb92c05b02554a8934d8aac9f541563d3c4f56",
+      "size": 4559604,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -88,7 +88,7 @@
           "url": "https://mirrors.kernel.org/pub/software/scm/git/git-2.55.0.tar.xz"
         }
       ],
-      "version": "2.55.0"
+      "version": "2.56.1-1"
     },
     {
       "architecture": "aarch64",
@@ -201,15 +201,15 @@
     {
       "architecture": "aarch64",
       "depends": "",
-      "filename": "pool/main/libc/libc++/libc++_29_aarch64.deb",
+      "filename": "pool/main/libc/libc++/libc++_30_aarch64.deb",
       "homepage": "https://libcxx.llvm.org/",
       "license": "NCSA",
       "name": "libc++",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/libc++/build.sh",
       "recipeVersion": "29",
       "recipeVersionMatches": true,
-      "sha256": "bb9f12113c137aa0e8513bb51cc49fe77a5ce3ca39ab9e92c57d228ecdf00222",
-      "size": 334828,
+      "sha256": "53d0b84a7ba7459024257cb94d5b136fe13ef858567f65a8064b35950799f2ca",
+      "size": 341604,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -217,7 +217,7 @@
           "url": "https://dl.google.com/android/repository/android-ndk-r29-linux.zip"
         }
       ],
-      "version": "29"
+      "version": "30"
     },
     {
       "architecture": "aarch64",
@@ -238,15 +238,15 @@
     {
       "architecture": "aarch64",
       "depends": "libnghttp2, libnghttp3, libngtcp2, libssh2, openssl (>= 1:3.2.1-1), zlib",
-      "filename": "pool/main/libc/libcurl/libcurl_8.22.0_aarch64.deb",
+      "filename": "pool/main/libc/libcurl/libcurl_8.23.0_aarch64.deb",
       "homepage": "https://curl.se/",
       "license": "MIT",
       "name": "libcurl",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/libcurl/build.sh",
       "recipeVersion": "8.22.0",
       "recipeVersionMatches": true,
-      "sha256": "e780d925d977c32a3cfe6a2c7d340f0726618786deee98b0cb8b601efb93a8c9",
-      "size": 1032924,
+      "sha256": "2011bb9709261bb3d5ecaa6672faa333be14cf48ad4af37031e3e365309557ac",
+      "size": 1043340,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -254,20 +254,20 @@
           "url": "https://github.com/curl/curl/releases/download/curl-8_22_0/curl-8.22.0.tar.xz"
         }
       ],
-      "version": "8.22.0"
+      "version": "8.23.0"
     },
     {
       "architecture": "aarch64",
       "depends": "",
-      "filename": "pool/main/libe/libexpat/libexpat_2.8.4_aarch64.deb",
+      "filename": "pool/main/libe/libexpat/libexpat_2.11.0_aarch64.deb",
       "homepage": "https://libexpat.github.io/",
       "license": "MIT",
       "name": "libexpat",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/libexpat/build.sh",
       "recipeVersion": "2.8.4",
       "recipeVersionMatches": true,
-      "sha256": "71934cf00b404627702034bd1308cb58353dd851d9a2d3ecd9205b4ae6a67a27",
-      "size": 97284,
+      "sha256": "ac744cb7cd047997da4410ca11d356ca9c952aa474b14a0032414d5677e0fbf1",
+      "size": 106144,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -275,20 +275,20 @@
           "url": "https://github.com/libexpat/libexpat/releases/download/R_2_8_4/expat-2.8.4.tar.bz2"
         }
       ],
-      "version": "2.8.4"
+      "version": "2.11.0"
     },
     {
       "architecture": "aarch64",
       "depends": "",
-      "filename": "pool/main/libf/libffi/libffi_3.8.0_aarch64.deb",
+      "filename": "pool/main/libf/libffi/libffi_3.8.3_aarch64.deb",
       "homepage": "https://sourceware.org/libffi/",
       "license": "MIT",
       "name": "libffi",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/libffi/build.sh",
       "recipeVersion": "3.8.0",
       "recipeVersionMatches": true,
-      "sha256": "4f255badf74cd31f6a2801c17fa1444199c84c834b517b7c843e2fe9ebe91d77",
-      "size": 37592,
+      "sha256": "b02d4d1ce52c70c621f2c550d4b79b465b5ab4b89a0f29719657ccef946de73b",
+      "size": 38160,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -296,20 +296,20 @@
           "url": "https://github.com/libffi/libffi/releases/download/v3.8.0/libffi-3.8.0.tar.gz"
         }
       ],
-      "version": "3.8.0"
+      "version": "3.8.3"
     },
     {
       "architecture": "aarch64",
       "depends": "",
-      "filename": "pool/main/libi/libiconv/libiconv_1.19_aarch64.deb",
+      "filename": "pool/main/libi/libiconv/libiconv_1.19.1_aarch64.deb",
       "homepage": "https://www.gnu.org/software/libiconv/",
       "license": "LGPL-2.1, GPL-3.0",
       "name": "libiconv",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/libiconv/build.sh",
       "recipeVersion": "1.19",
       "recipeVersionMatches": true,
-      "sha256": "fe9481b1dc101c6c3552943f25435109fd522aecc615ae49594f9fbee863bb37",
-      "size": 562724,
+      "sha256": "a1c6323eff4f660e16ae6f5832356444b3269c19a4f61146355a49e7c4be5ed1",
+      "size": 562252,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -317,20 +317,20 @@
           "url": "https://mirrors.kernel.org/gnu/libiconv/libiconv-1.19.tar.gz"
         }
       ],
-      "version": "1.19"
+      "version": "1.19.1"
     },
     {
       "architecture": "aarch64",
       "depends": "libc++",
-      "filename": "pool/main/libi/libicu/libicu_78.3_aarch64.deb",
+      "filename": "pool/main/libi/libicu/libicu_79.1_aarch64.deb",
       "homepage": "http://site.icu-project.org/home",
       "license": "custom",
       "name": "libicu",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/libicu/build.sh",
       "recipeVersion": "78.3",
       "recipeVersionMatches": true,
-      "sha256": "f536403f65a08fe0df6e7304184e902d54def77d5c3bd5edfd9109d57601d276",
-      "size": 10210396,
+      "sha256": "83c980a010e957738e3567127801d66a1b9bd7e404a4fda98788048ee57d606c",
+      "size": 10312036,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -338,20 +338,20 @@
           "url": "https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz"
         }
       ],
-      "version": "78.3"
+      "version": "79.1"
     },
     {
       "architecture": "aarch64",
       "depends": "",
-      "filename": "pool/main/libl/liblzma/liblzma_5.8.4_aarch64.deb",
+      "filename": "pool/main/libl/liblzma/liblzma_5.8.5_aarch64.deb",
       "homepage": "https://tukaani.org/xz/",
       "license": "LGPL-2.1, GPL-2.0, GPL-3.0",
       "name": "liblzma",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/liblzma/build.sh",
       "recipeVersion": "5.8.4",
       "recipeVersionMatches": true,
-      "sha256": "44e95e6e60dddb3705e60a344a4f009a1085a210797342b721eaff41b44033c0",
-      "size": 194796,
+      "sha256": "941f2d822b81dd649ff921d14c024f7823ae55d9ddb085292634a9eb430b0de7",
+      "size": 197984,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -359,20 +359,20 @@
           "url": "https://github.com/tukaani-project/xz/releases/download/v5.8.4/xz-5.8.4.tar.xz"
         }
       ],
-      "version": "5.8.4"
+      "version": "5.8.5"
     },
     {
       "architecture": "aarch64",
       "depends": "",
-      "filename": "pool/main/libn/libnghttp2/libnghttp2_1.70.0_aarch64.deb",
+      "filename": "pool/main/libn/libnghttp2/libnghttp2_1.71.0_aarch64.deb",
       "homepage": "https://nghttp2.org/",
       "license": "MIT",
       "name": "libnghttp2",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/libnghttp2/build.sh",
       "recipeVersion": "1.70.0",
       "recipeVersionMatches": true,
-      "sha256": "ab2e0a3408fe4934ffdf774bd5049a265db2e6db62dcb651baecbecfb81e3f0b",
-      "size": 95924,
+      "sha256": "ae33e7b21e0636be8686b9b13a20e31267f047f69cb26b4befd70c9a9bae221e",
+      "size": 96396,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -380,20 +380,20 @@
           "url": "https://github.com/nghttp2/nghttp2/releases/download/v1.70.0/nghttp2-1.70.0.tar.xz"
         }
       ],
-      "version": "1.70.0"
+      "version": "1.71.0"
     },
     {
       "architecture": "aarch64",
       "depends": "",
-      "filename": "pool/main/libn/libnghttp3/libnghttp3_1.18.0_aarch64.deb",
+      "filename": "pool/main/libn/libnghttp3/libnghttp3_1.19.0_aarch64.deb",
       "homepage": "https://nghttp2.org/nghttp3/",
       "license": "MIT",
       "name": "libnghttp3",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/libnghttp3/build.sh",
       "recipeVersion": "1.18.0",
       "recipeVersionMatches": true,
-      "sha256": "0be2ee96def3608afaf24eb0b4b55f3484a37c95ea21bb1d6d85c7d543467603",
-      "size": 69668,
+      "sha256": "8bb6fa31f9281cd48047ec9a571cadf153538f5b38f0203ad7a4e221344b14a6",
+      "size": 69948,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -401,20 +401,20 @@
           "url": "https://github.com/ngtcp2/nghttp3/releases/download/v1.18.0/nghttp3-1.18.0.tar.xz"
         }
       ],
-      "version": "1.18.0"
+      "version": "1.19.0"
     },
     {
       "architecture": "aarch64",
       "depends": "openssl",
-      "filename": "pool/main/libn/libngtcp2/libngtcp2_1.25.0_aarch64.deb",
+      "filename": "pool/main/libn/libngtcp2/libngtcp2_1.26.0_aarch64.deb",
       "homepage": "https://github.com/ngtcp2/ngtcp2",
       "license": "MIT",
       "name": "libngtcp2",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/libngtcp2/build.sh",
       "recipeVersion": "1.25.0",
       "recipeVersionMatches": true,
-      "sha256": "f471bad7f4329b6b0b4aedf124e0a23a35f6ac99bfbae73304136f8bfd570fc3",
-      "size": 174068,
+      "sha256": "8225ecde58104ef5aa234fa54a1bea5051a8a9ef2937e5ba996b3e8dda68c8eb",
+      "size": 175116,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -422,20 +422,20 @@
           "url": "https://github.com/ngtcp2/ngtcp2/releases/download/v1.25.0/ngtcp2-1.25.0.tar.gz"
         }
       ],
-      "version": "1.25.0"
+      "version": "1.26.0"
     },
     {
       "architecture": "aarch64",
       "depends": "zlib",
-      "filename": "pool/main/libs/libsqlite/libsqlite_3.53.4_aarch64.deb",
+      "filename": "pool/main/libs/libsqlite/libsqlite_3.54.1-2_aarch64.deb",
       "homepage": "https://www.sqlite.org",
       "license": "Public Domain",
       "name": "libsqlite",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/libsqlite/build.sh",
       "recipeVersion": "3.53.4",
       "recipeVersionMatches": true,
-      "sha256": "0e909ce0d50fe123305446cd22e0c5edf535d40344b9b065fbdcdee52f53198d",
-      "size": 759764,
+      "sha256": "3f6368dbaa1faf4d6edf2844f6312d5eea25ebf1aea5912bd5cf622f7cb0083c",
+      "size": 679588,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -443,7 +443,7 @@
           "url": "https://www.sqlite.org/2026/sqlite-src-3530400.zip"
         }
       ],
-      "version": "3.53.4"
+      "version": "3.54.1-2"
     },
     {
       "architecture": "aarch64",
@@ -572,15 +572,15 @@
     {
       "architecture": "aarch64",
       "depends": "libc++, openssl, c-ares, libicu, libsqlite, zlib",
-      "filename": "pool/main/n/nodejs-lts/nodejs-lts_24.18.0-1_aarch64.deb",
+      "filename": "pool/main/n/nodejs-lts/nodejs-lts_24.23.0_aarch64.deb",
       "homepage": "https://nodejs.org/",
       "license": "MIT",
       "name": "nodejs-lts",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/nodejs-lts/build.sh",
       "recipeVersion": "24.18.0",
       "recipeVersionMatches": true,
-      "sha256": "490f4d08c45b25a7ea7db6ee466ebb3ee61f07083260b85332704ed018f59a87",
-      "size": 9743764,
+      "sha256": "28e23c835d723a70b75cfd3d530b4e4231c0e53c6d2ffa6426f77d0d9cb19b64",
+      "size": 10026208,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -588,20 +588,20 @@
           "url": "https://nodejs.org/dist/v24.18.0/node-v24.18.0.tar.xz"
         }
       ],
-      "version": "24.18.0-1"
+      "version": "24.23.0"
     },
     {
       "architecture": "all",
       "depends": "nodejs | nodejs-lts",
-      "filename": "pool/main/n/npm/npm_11.19.1_all.deb",
+      "filename": "pool/main/n/npm/npm_12.2.3_all.deb",
       "homepage": "https://docs.npmjs.com/cli/",
       "license": "Artistic-License-2.0",
       "name": "npm",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/npm/build.sh",
       "recipeVersion": "11.19.1",
       "recipeVersionMatches": true,
-      "sha256": "bb7a736be3229d28af7986365b0738e19619368d0f12cdd4d34b02962dc8b05c",
-      "size": 2024972,
+      "sha256": "b867b6d931c1e6e44e3d038332dd85a0cb7b181690bc82b7f63b5f91e2b95e17",
+      "size": 2072908,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -609,20 +609,20 @@
           "url": "https://codeload.github.com/npm/cli/tar.gz/refs/tags/v11.19.1"
         }
       ],
-      "version": "11.19.1"
+      "version": "12.2.3"
     },
     {
       "architecture": "aarch64",
       "depends": "ca-certificates, zlib",
-      "filename": "pool/main/o/openssl/openssl_1:3.6.3_aarch64.deb",
+      "filename": "pool/main/o/openssl/openssl_1:3.6.5_aarch64.deb",
       "homepage": "https://www.openssl.org/",
       "license": "Apache-2.0",
       "name": "openssl",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/openssl/build.sh",
       "recipeVersion": "1:3.6.3",
       "recipeVersionMatches": true,
-      "sha256": "86760e9ce736f463236f2c15b1eb3a3fdcfc5778d0fd7077a917448dcc90f3aa",
-      "size": 2478376,
+      "sha256": "a2fb7856875e63ef6b90442752e05974813372c3ca86d2513a78ea43c67a0f8b",
+      "size": 2482764,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -630,20 +630,20 @@
           "url": "https://github.com/openssl/openssl/releases/download/openssl-3.6.3/openssl-3.6.3.tar.gz"
         }
       ],
-      "version": "1:3.6.3"
+      "version": "1:3.6.5"
     },
     {
       "architecture": "aarch64",
       "depends": "",
-      "filename": "pool/main/p/pcre2/pcre2_10.47_aarch64.deb",
+      "filename": "pool/main/p/pcre2/pcre2_10.49_aarch64.deb",
       "homepage": "https://pcre2project.github.io/pcre2/",
       "license": "BSD 3-Clause",
       "name": "pcre2",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/pcre2/build.sh",
       "recipeVersion": "10.47",
       "recipeVersionMatches": true,
-      "sha256": "51f915d22de639bfca6ec029ae613987bbe3bc73626eede13319fd2e95f50b63",
-      "size": 961200,
+      "sha256": "c27995e5f52b8ecc9b8b3e662eb08e49f82a18bfd3f34343936acc7b23964724",
+      "size": 1001320,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -651,12 +651,12 @@
           "url": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.47/pcre2-10.47.tar.bz2"
         }
       ],
-      "version": "10.47"
+      "version": "10.49"
     },
     {
       "architecture": "aarch64",
       "depends": "libandroid-shmem, libtalloc",
-      "filename": "pool/main/p/proot/proot_5.1.107.96_aarch64.deb",
+      "filename": "pool/main/p/proot/proot_5.1.107.104_aarch64.deb",
       "homepage": "https://proot-me.github.io/",
       "license": "GPL-2.0",
       "name": "proot",
@@ -667,8 +667,8 @@
       },
       "recipeVersion": "5.1.107.96",
       "recipeVersionMatches": true,
-      "sha256": "8199dca06dccb693ec09fb1759e3e1ad08b4863f0c11c612f89c20bd9ecdc1a0",
-      "size": 98800,
+      "sha256": "deecd14c8f2e05f2235d9edddc211ba288033091e10dbc06c0619a5af6f064db",
+      "size": 116360,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -676,7 +676,7 @@
           "sha256": "75f654fe60dea92dabff2bf083ae8bfe4f91baa6a1a374786a6bf391015eebaa"
         }
       ],
-      "version": "5.1.107.96",
+      "version": "5.1.107.104",
       "index": {
         "url": "https://packages.termux.dev/apt/termux-main/dists/stable/main/binary-aarch64/Packages",
         "sha256": "719c52625c036943489fbd956e0f4b9309838bf6a2e3017d9a9918b0931df3c9"
@@ -685,15 +685,15 @@
     {
       "architecture": "aarch64",
       "depends": "gdbm, libandroid-posix-semaphore, libandroid-support, libbz2, libcrypt, libexpat, libffi, liblzma, libsqlite, ncurses, ncurses-ui-libs, openssl, readline, zlib, zstd",
-      "filename": "pool/main/p/python/python_3.14.6-1_aarch64.deb",
+      "filename": "pool/main/p/python/python_3.14.10-2_aarch64.deb",
       "homepage": "https://python.org/",
       "license": "custom",
       "name": "python",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/python/build.sh",
       "recipeVersion": "3.14.6",
       "recipeVersionMatches": true,
-      "sha256": "3166e56c2b6c03fff41191fbb9d736302978e7c484702814d9f6dc99dd6006bd",
-      "size": 4816756,
+      "sha256": "3564566fe6a74a2c3ddfb4787884f31ec3788fbb7d42b54fa6364be80a3a7b61",
+      "size": 4891796,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -705,20 +705,20 @@
           "url": "https://salsa.debian.org/cpython-team/python3-defaults/-/archive/f358ab52bf2932ad55b1a72a29c9762169e6ac47/python3-defaults-f358ab52bf2932ad55b1a72a29c9762169e6ac47.tar.gz"
         }
       ],
-      "version": "3.14.6-1"
+      "version": "3.14.10-2"
     },
     {
       "architecture": "all",
       "depends": "python (>= 3.11.1-1)",
-      "filename": "pool/main/p/python-pip/python-pip_26.2.1_all.deb",
+      "filename": "pool/main/p/python-pip/python-pip_26.3-1_all.deb",
       "homepage": "https://pip.pypa.io/",
       "license": "MIT",
       "name": "python-pip",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/python-pip/build.sh",
       "recipeVersion": "26.2.1",
       "recipeVersionMatches": true,
-      "sha256": "92a9cb4b3c99dd20086f90fedc95c604eefc5bd0f88d1862690884474f82de44",
-      "size": 1190440,
+      "sha256": "c4ab1dd91a08ea7c9180be530bda56c57cfdf1ac17f6576c948224a5dc8806dc",
+      "size": 1122184,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -726,7 +726,7 @@
           "url": "https://github.com/pypa/pip/archive/refs/tags/26.2.1.tar.gz"
         }
       ],
-      "version": "26.2.1"
+      "version": "26.3-1"
     },
     {
       "architecture": "aarch64",
@@ -784,31 +784,31 @@
     {
       "architecture": "aarch64",
       "depends": "",
-      "filename": "pool/main/r/resolv-conf/resolv-conf_1.3_aarch64.deb",
+      "filename": "pool/main/r/resolv-conf/resolv-conf_1.3-1_all.deb",
       "homepage": "https://man7.org/linux/man-pages/man5/resolv.conf.5.html",
       "license": "Public Domain",
       "name": "resolv-conf",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/resolv-conf/build.sh",
       "recipeVersion": "1.3",
       "recipeVersionMatches": true,
-      "sha256": "ab541abac8e0c81709cd7ca4a02bcfa0d60ba1f4bfe7fd6dce4a694a4a9dfffa",
-      "size": 976,
+      "sha256": "0305ab0dfde3fdc5adafb673f4b920d20f4532a19cbfa9981429e2428601e974",
+      "size": 1012,
       "sourceArchiveStatus": "local",
       "sources": [],
-      "version": "1.3"
+      "version": "1.3-1"
     },
     {
       "architecture": "aarch64",
       "depends": "",
-      "filename": "pool/main/z/zlib/zlib_1.3.2_aarch64.deb",
+      "filename": "pool/main/z/zlib/zlib_1.4_aarch64.deb",
       "homepage": "https://www.zlib.net/",
       "license": "ZLIB",
       "name": "zlib",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/zlib/build.sh",
       "recipeVersion": "1.3.2",
       "recipeVersionMatches": true,
-      "sha256": "75e7d0af17fcc3b40004309fdc00a1ddb9ae08346dce5e269902c34ac3966ac9",
-      "size": 62840,
+      "sha256": "e3027565ae50bcd8ba5113c988b589754ae192c9cc3e6afbe3e4ed7c06b2598e",
+      "size": 63780,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -816,20 +816,20 @@
           "url": "https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.xz"
         }
       ],
-      "version": "1.3.2"
+      "version": "1.4"
     },
     {
       "architecture": "aarch64",
       "depends": "liblzma, zlib",
-      "filename": "pool/main/z/zstd/zstd_1.5.7-1_aarch64.deb",
+      "filename": "pool/main/z/zstd/zstd_1.6.0_aarch64.deb",
       "homepage": "https://github.com/facebook/zstd",
       "license": "GPL-2.0",
       "name": "zstd",
       "recipe": "https://github.com/termux/termux-packages/blob/40a00dd69107b62d7c9cc71109b3c8fab9802b07/packages/zstd/build.sh",
       "recipeVersion": "1.5.7",
       "recipeVersionMatches": true,
-      "sha256": "e1b4a5113648da8de189620ba1fce74c48b2d0833d9043391b9a1c91fb606fd3",
-      "size": 360488,
+      "sha256": "c487af7d68664585cc5187330acc7a7a054614cb742fcbb1d8a62e214bb3368a",
+      "size": 321312,
       "sourceArchiveStatus": "complete",
       "sources": [
         {
@@ -837,7 +837,7 @@
           "url": "https://github.com/facebook/zstd/archive/refs/tags/v1.5.7.tar.gz"
         }
       ],
-      "version": "1.5.7-1"
+      "version": "1.6.0"
     }
   ],
   "poolUrl": "https://packages.termux.dev/apt/termux-main/",

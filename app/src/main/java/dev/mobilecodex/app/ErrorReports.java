@@ -9,6 +9,7 @@ import dev.mobilecodex.app.core.DiagnosticReport;
 import org.json.JSONObject;
 import java.io.*;
 import java.net.HttpURLConnection;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Locale;
 import java.util.Set;
