@@ -3,6 +3,7 @@
     android:insetTop="19%"
     android:insetRight="19%"
     android:insetBottom="19%">
-    <!-- Keep the supplied mark inside the adaptive icon safe area. -->
-    <bitmap android:src="@drawable/mobile_codex_logo" android:gravity="fill" />
+    <!-- Official Codex logo (blue cloud blob + '>_'), transparent background.
+         Keep the supplied mark inside the adaptive icon safe area. -->
+    <bitmap android:src="@drawable/codex_logo_blob" android:gravity="fill" />
 </inset>
