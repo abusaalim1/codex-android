@@ -23,6 +23,16 @@
 - **Official ChatGPT sign-in** — sign in with your ChatGPT account, the real way
 - **Dark glass icon** — the official Codex mark on a black glass tile
 
+## Screenshots
+
+![Always in sync with your repos](screenshots/01-sync-repos.jpg)
+![Approve and merge in one tap](screenshots/02-approve-merge.jpg)
+![Every change verified by your tests](screenshots/03-tests-verified.jpg)
+![Delegate coding tasks from anywhere](screenshots/04-delegate-tasks.jpg)
+![Run multiple tasks at the same time](screenshots/05-multiple-tasks.jpg)
+![Let's build](screenshots/06-lets-build.jpg)
+![Review clean diffs at a glance](screenshots/07-review-diffs.jpg)
+
 ## Install
 
 1. Download `Codex.apk` from the [latest release](https://github.com/abusaalim1/codex-android/releases/latest).
