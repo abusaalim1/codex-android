@@ -35,7 +35,7 @@
   .welcome h1 { font-size: 24px; }
   .welcome > p { font-size: var(--fs-md); }
   .suggestions { margin-top: var(--s-5); }
-  .suggestions button { padding: 0 var(--s-3); font-size: var(--fs-sm); }
+  .suggestions button { padding: var(--s-3); min-height: 92px; font-size: var(--fs-sm); }
   .message { margin-bottom: var(--s-5); }
   .message.user { max-width: 88%; margin-bottom: var(--s-5); }
   .message.user.has-date { max-width: min(88%, calc(100% - 72px * var(--text-size-factor))); }

@@ -24,7 +24,11 @@ final class AppLanguage {
     static String choice(Context context) { return context.getSharedPreferences("appearance", 0).getString("language", "system"); }
     static Locale locale(Context context) {
         String choice = choice(context);
-        return choice.equals("system") ? context.getResources().getConfiguration().getLocales().get(0) : Locale.forLanguageTag(choice);
+        if (!choice.equals("system")) return Locale.forLanguageTag(choice);
+        // The app UI is English/Korean only (same mapping as the web layer):
+        // never leak a raw device locale into date/time or voice formatting.
+        String system = context.getResources().getConfiguration().getLocales().get(0).getLanguage();
+        return system.equals("ko") ? Locale.KOREAN : Locale.ENGLISH;
     }
     static void configure(Context context) { Texts.configure(locale(context).getLanguage().equals("ko"), english); }
     static JSONObject snapshot(Context context) { return obj("choice", choice(context), "systemLanguage", context.getResources().getConfiguration().getLocales().get(0).toLanguageTag()); }

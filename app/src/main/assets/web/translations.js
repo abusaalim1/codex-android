@@ -359,7 +359,7 @@ window.MobileCodexEnglish = {
   "번들 개발 도구가 없습니다.": "No bundled development tools.",
   "번들 준비 완료. 아래 실행 확인으로 현재 상태를 검증하세요.": "Bundle ready. Run the checks below to verify the tools.",
   "번들 개발 도구가 준비 중이거나 아직 확인되지 않았습니다.": "The development-tool bundle is being prepared or has not been checked yet.",
-  "도구": "Tool",
+  "도구": "Tools",
   " 버전 확인 전": " version not checked",
   "현재 프로젝트 폴더에서 셸 명령을 실행합니다. 번들 개발 도구는 사용할 수 없습니다.": "Run shell commands in the current project folder. Bundled development tools are unavailable.",
   "실행 확인 중…": "Checking tools…",
@@ -1576,5 +1576,6 @@ window.MobileCodexEnglish = {
   "전체 접근": "Full access",
   "승인 요청": "Ask for approval",
   "자동 승인": "Approve for me",
-  "버그 찾기 및 수정": "Fix issues and failures"
+  "버그 찾기 및 수정": "Fix issues and failures",
+  "이 프로젝트의 버그를 찾아서 고쳐줘.": "Find the bugs in this project and fix them."
 };

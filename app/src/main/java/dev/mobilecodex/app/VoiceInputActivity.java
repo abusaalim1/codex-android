@@ -27,7 +27,7 @@ public final class VoiceInputActivity extends Activity {
         ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true); scroll.addView(panel, new ScrollView.LayoutParams(-1, -2)); setContentView(scroll);
         if (android.os.Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> deliver("", ""));
         if (saved == null) {
-            try { startActivityForResult(recognitionIntent(Locale.getDefault()), RECOGNIZE); }
+            try { startActivityForResult(recognitionIntent(AppLanguage.locale(this)), RECOGNIZE); }
             catch (ActivityNotFoundException error) { deliver("", t("사용 가능한 음성 인식 앱이 없습니다. 기기의 음성 입력 서비스를 설치하거나 활성화해 주세요.")); }
             catch (RuntimeException error) { deliver("", t("음성 인식을 시작하지 못했습니다. 기기의 음성 입력 설정과 마이크 권한을 확인해 주세요.")); }
         }
